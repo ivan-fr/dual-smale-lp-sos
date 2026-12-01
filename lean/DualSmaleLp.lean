@@ -54,3 +54,6 @@ import DualSmaleLp.EqualModulusL2
 import DualSmaleLp.Degree6EqualModulusL2
 import DualSmaleLp.Degree7EqualModulusL2
 import DualSmaleLp.Degree6OneVarL2
+import DualSmaleLp.Degree7L2Global
+import DualSmaleLp.Degree6L4Global
+import DualSmaleLp.Degree6UnweightedL2Global

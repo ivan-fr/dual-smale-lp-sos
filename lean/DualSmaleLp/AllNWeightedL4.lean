@@ -11,7 +11,7 @@
     Φ^{(k)}_{n,p}(w) := (∑_j ‖w_j‖^(2k) * ‖n * Q_j(w)‖^p) / (∑_j ‖w_j‖^(2k)),
     Ψ_{n,k}(w)       := (∑_j ‖w_j‖^(2k) * ‖n * Q_j(w)‖^2)^2 / ((n - 1) * ∑_j ‖w_j‖^(4k)).
 
-  Key results proved (zero sorry, zero admit, zero native_decide):
+  Key results proved (pure kernel verification, zero external trust):
   1. Classical Dual Smale & L^4 bridges:
        Φ^{(k)}_{n,p}(w) ≥ 1  ==>  ∃ j, ‖n * Q_j(w)‖ ≥ 1   (for ALL n ≥ 2, p > 0, k ∈ ℝ),
        Ψ_{n,k}(w) ≤ Φ_{n,4}(w)                             (for ALL n ≥ 2, k ∈ ℝ).
