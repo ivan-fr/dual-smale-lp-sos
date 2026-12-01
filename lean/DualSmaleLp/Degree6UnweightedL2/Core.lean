@@ -31,7 +31,7 @@ import DualSmaleLp.Defs
 open scoped BigOperators
 open Polynomial Complex
 
-namespace DualSmaleLp.Deg6UnwL2
+namespace DualSmaleLp
 
 /-! ### Part 1: Critical-Point Coordinates (`ζ_j = (w_j)⁻¹`) and Unweighted `L^2` Bridge -/
 
@@ -47,6 +47,8 @@ noncomputable def U6Zeta (ζ : Fin 5 → ℂ) : ℝ :=
 /-- Quillen-Reznick multiplier `p11Zeta ζ = ∑_j ‖ζ_j‖^2`. -/
 noncomputable def p11Zeta (ζ : Fin 5 → ℂ) : ℝ :=
   ∑ j : Fin 5, ‖ζ j‖ ^ 2
+
+namespace U6L2
 
 /-- Explicit `S_5`-invariant uniqueness floor of bidegree `(6,6)` vanishing iff `ζ_0 = ... = ζ_4`
     (for nonzero `ζ`). -/
@@ -1965,6 +1967,7 @@ theorem lhs_eq_four_pairInners (ζ : Fin 5 → ℂ) :
   rw [mul_assoc, hp11_U6]
   push_cast
   ring
+
 
 
 /-! ### Part 9: Kronecker Big-Int Packing Verification (Zero Tree Writes, Pure Kernel Arithmetic) -/
@@ -4547,8 +4550,110 @@ lemma combine_12_blocks_nonneg (M : ℕ) (hM : 0 < M)
     simp only [Complex.add_re]; linarith
   exact mul_nonneg hpos.le hnn
 
+lemma blockDeltaInt_append (d1 d2 : List DeltaEntry) (v : List SPoly) (ζ : Fin 5 → ℂ) :
+    blockDeltaInt (d1 ++ d2) v ζ = blockDeltaInt d1 v ζ + blockDeltaInt d2 v ζ := by
+  simp [blockDeltaInt, List.map_append, List.sum_append]
 
-/-! ### Part 10: Exact Certified Degree-6 Unweighted L^2 SOS Certificate & Main Theorems -/
+def sumVecsAt (vs : List (List ℤ)) (k : ℕ) : ℤ :=
+  (vs.map (fun v => v.getD k 0)).sum
+
+lemma evalOrbVec_sum_list (orbReps : FT Mon5 9) (vs : List (List ℤ)) (ζ : Fin 5 → ℂ) :
+    (vs.map (fun v => evalOrbVec orbReps v ζ)).sum =
+      ∑ k : Fin 333, (sumVecsAt vs k.val : ℂ) * orbPairSum ((FT.toList orbReps).getD k.val zeroMon) ζ := by
+  induction vs with
+  | nil => simp [sumVecsAt]
+  | cons v rest ih =>
+    simp only [List.map_cons, List.sum_cons, ih, sumVecsAt, Int.cast_add, add_mul, Finset.sum_add_distrib]
+    rfl
+
+def checkMasterVecEqList (D M_lcm : ℕ) (lhs : List ℤ) (q0s ds : List (List ℤ)) : Bool :=
+  (lhs.length == 333) &&
+  (List.range 333).all (fun k =>
+    24 * (M_lcm : ℤ) * (D : ℤ) * lhs.getD k 0 == (M_lcm : ℤ) * sumVecsAt q0s k + 24 * sumVecsAt ds k)
+
+theorem master_ineq_of_vec_eq_list (orbReps : FT Mon5 9) (D M_lcm : ℕ)
+    (hD : 0 < D) (hM : 0 < M_lcm)
+    (lhs : List ℤ) (q0s ds : List (List ℤ))
+    (hEq : checkMasterVecEqList D M_lcm lhs q0s ds = true)
+    (hLHS : ∀ ζ : Fin 5 → ℂ, evalOrbVec orbReps lhs ζ = ((2400 * p11Zeta ζ * U6Zeta ζ - WuniqZeta ζ : ℝ) : ℂ))
+    (hRHS : ∀ ζ : Fin 5 → ℂ, 0 ≤ ((M_lcm : ℂ) * (q0s.map (fun v => evalOrbVec orbReps v ζ)).sum +
+        (24 : ℂ) * (ds.map (fun v => evalOrbVec orbReps v ζ)).sum).re) :
+    ∀ ζ : Fin 5 → ℂ, WuniqZeta ζ ≤ 2400 * p11Zeta ζ * U6Zeta ζ := by
+  intro ζ
+  simp only [checkMasterVecEqList, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at hEq
+  have hsum_eq :
+      ((24 * (M_lcm : ℤ) * (D : ℤ) : ℤ) : ℂ) * evalOrbVec orbReps lhs ζ =
+      (M_lcm : ℂ) * (q0s.map (fun v => evalOrbVec orbReps v ζ)).sum +
+      (24 : ℂ) * (ds.map (fun v => evalOrbVec orbReps v ζ)).sum := by
+    rw [evalOrbVec_sum_list orbReps q0s ζ, evalOrbVec_sum_list orbReps ds ζ]
+    unfold evalOrbVec
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro k _
+    have hk := hEq.2 k.val k.isLt
+    have hkC : ((24 * (M_lcm : ℤ) * (D : ℤ) * lhs.getD k.val 0 : ℤ) : ℂ) =
+        (((M_lcm : ℤ) * sumVecsAt q0s k.val + 24 * sumVecsAt ds k.val : ℤ) : ℂ) := by
+      exact_mod_cast hk
+    push_cast at hkC ⊢
+    linear_combination orbPairSum ((FT.toList orbReps).getD k.val zeroMon) ζ * hkC
+  rw [hLHS ζ] at hsum_eq
+  have hre : 0 ≤ (((24 * (M_lcm : ℤ) * (D : ℤ) : ℤ) : ℂ) *
+      ((2400 * p11Zeta ζ * U6Zeta ζ - WuniqZeta ζ : ℝ) : ℂ)).re := by
+    rw [hsum_eq]; exact hRHS ζ
+  have hre' : 0 ≤ (24 * (M_lcm : ℝ) * (D : ℝ)) * (2400 * p11Zeta ζ * U6Zeta ζ - WuniqZeta ζ) := by
+    simpa [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im] using hre
+  have hpos : (0 : ℝ) < 24 * (M_lcm : ℝ) * (D : ℝ) := by positivity
+  have hdiff : 0 ≤ 2400 * p11Zeta ζ * U6Zeta ζ - WuniqZeta ζ :=
+    nonneg_of_mul_nonneg_right hre' hpos
+  exact sub_nonneg.mp hdiff
+
+lemma combine_4_blocks_nonneg (M : ℕ) (hM : 0 < M)
+    {q0_sec q0 q1 q2 q3 d0 d1 d2 d3 f0 f1 f2 f3 : ℂ}
+    (hq : q0_sec = (24 : ℂ) * (q0 + q1 + q2 + q3))
+    (hs0 : (M : ℂ) * f0 = (M : ℂ) * q0 + d0)
+    (hs1 : (M : ℂ) * f1 = (M : ℂ) * q1 + d1)
+    (hs2 : (M : ℂ) * f2 = (M : ℂ) * q2 + d2)
+    (hs3 : (M : ℂ) * f3 = (M : ℂ) * q3 + d3)
+    (hp0 : 0 ≤ f0.re) (hp1 : 0 ≤ f1.re) (hp2 : 0 ≤ f2.re) (hp3 : 0 ≤ f3.re) :
+    0 ≤ ((M : ℂ) * q0_sec + (24 : ℂ) * (d0 + d1 + d2 + d3)).re := by
+  have hcomb : (M : ℂ) * q0_sec + (24 : ℂ) * (d0 + d1 + d2 + d3) =
+      ((24 * (M : ℝ) : ℝ) : ℂ) * (f0 + f1 + f2 + f3) := by
+    rw [hq]; push_cast
+    linear_combination - 24 * hs0 - 24 * hs1 - 24 * hs2 - 24 * hs3
+  rw [hcomb, Complex.re_ofReal_mul]
+  have hpos : (0 : ℝ) < 24 * (M : ℝ) := by positivity
+  have hnn : 0 ≤ (f0 + f1 + f2 + f3).re := by simp only [Complex.add_re]; linarith
+  exact mul_nonneg hpos.le hnn
+
+lemma combine_2_blocks_nonneg (M : ℕ) (hM : 0 < M)
+    {q0_sec q0 q1 d0 d1 f0 f1 : ℂ}
+    (hq : q0_sec = (24 : ℂ) * (q0 + q1 + 0 + 0))
+    (hs0 : (M : ℂ) * f0 = (M : ℂ) * q0 + d0)
+    (hs1 : (M : ℂ) * f1 = (M : ℂ) * q1 + d1)
+    (hp0 : 0 ≤ f0.re) (hp1 : 0 ≤ f1.re) :
+    0 ≤ ((M : ℂ) * q0_sec + (24 : ℂ) * (d0 + d1)).re := by
+  have hcomb : (M : ℂ) * q0_sec + (24 : ℂ) * (d0 + d1) =
+      ((24 * (M : ℝ) : ℝ) : ℂ) * (f0 + f1) := by
+    rw [hq]; push_cast
+    linear_combination - 24 * hs0 - 24 * hs1
+  rw [hcomb, Complex.re_ofReal_mul]
+  have hpos : (0 : ℝ) < 24 * (M : ℝ) := by positivity
+  have hnn : 0 ≤ (f0 + f1).re := by simp only [Complex.add_re]; linarith
+  exact mul_nonneg hpos.le hnn
+
+lemma combine_1_block_nonneg (M : ℕ) (hM : 0 < M)
+    {q0_sec q0 d0 f0 : ℂ}
+    (hq : q0_sec = (24 : ℂ) * (q0 + 0 + 0 + 0))
+    (hs0 : (M : ℂ) * f0 = (M : ℂ) * q0 + d0)
+    (hp0 : 0 ≤ f0.re) :
+    0 ≤ ((M : ℂ) * q0_sec + (24 : ℂ) * d0).re := by
+  have hcomb : (M : ℂ) * q0_sec + (24 : ℂ) * d0 =
+      ((24 * (M : ℝ) : ℝ) : ℂ) * f0 := by
+    rw [hq]; push_cast
+    linear_combination - 24 * hs0
+  rw [hcomb, Complex.re_ofReal_mul]
+  have hpos : (0 : ℝ) < 24 * (M : ℝ) := by positivity
+  exact mul_nonneg hpos.le hp0
+
 
 set_option maxRecDepth 16384
 set_option maxHeartbeats 800000
@@ -4556,6 +4661,8 @@ set_option maxHeartbeats 800000
 def FT.zeroMonTree : (n : ℕ) → FT Mon5 n
   | 0 => .leaf zeroMon
   | n + 1 => let t := FT.zeroMonTree n; .node t t
+
+lemma blockQ0_zero (v : List SPoly) (ζ : Fin 5 → ℂ) : blockQ0 0 [] v ζ = 0 := by simp [blockQ0]
 
 def bp9_0 : BitPath 9 := (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false .nil)))))))))
 def bp9_1 : BitPath 9 := (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons true .nil)))))))))
@@ -4890,6 +4997,7 @@ def bp9_329 : BitPath 9 := (.cons true (.cons false (.cons true (.cons false (.c
 def bp9_330 : BitPath 9 := (.cons true (.cons false (.cons true (.cons false (.cons false (.cons true (.cons false (.cons true (.cons false .nil)))))))))
 def bp9_331 : BitPath 9 := (.cons true (.cons false (.cons true (.cons false (.cons false (.cons true (.cons false (.cons true (.cons true .nil)))))))))
 def bp9_332 : BitPath 9 := (.cons true (.cons false (.cons true (.cons false (.cons false (.cons true (.cons true (.cons false (.cons false .nil)))))))))
+
 def bp11_0 : BitPath 11 := (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false .nil)))))))))))
 def bp11_1 : BitPath 11 := (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons true .nil)))))))))))
 def bp11_2 : BitPath 11 := (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons false (.cons true (.cons false .nil)))))))))))
@@ -6118,6 +6226,8 @@ def bp11_1224 : BitPath 11 := (.cons true (.cons false (.cons false (.cons true 
 
 def certD : ℕ := 100000000
 def certMlcm : ℕ := 27828817556726419697545405785354138633689384148901997143986820847361582051149264445748234130791789686753166737098787974036630322490602886487424866127066731280536346556212849633746688000
+lemma certD_pos : 0 < certD := by decide +kernel
+lemma certMlcm_pos : 0 < certMlcm := by decide +kernel
 
 def orbReps9_q0 : FT Mon5 7 := (.node (.node (.node (.node (.node (.node (.node (.leaf ⟨0,0,0,0,0,0,0,0,6,6⟩) (.leaf ⟨0,0,0,0,0,0,0,1,6,5⟩)) (.node (.leaf ⟨0,0,0,0,0,0,0,2,6,4⟩) (.leaf ⟨0,0,0,0,0,0,0,3,6,3⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,0,0,4,6,2⟩) (.leaf ⟨0,0,0,0,0,0,0,5,6,1⟩)) (.node (.leaf ⟨0,0,0,0,0,0,0,6,6,0⟩) (.leaf ⟨0,0,0,0,0,0,1,1,5,5⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,0,0,0,1,2,5,4⟩) (.leaf ⟨0,0,0,0,0,0,1,3,5,3⟩)) (.node (.leaf ⟨0,0,0,0,0,0,1,4,5,2⟩) (.leaf ⟨0,0,0,0,0,0,1,5,5,1⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,0,2,2,4,4⟩) (.leaf ⟨0,0,0,0,0,0,2,3,4,3⟩)) (.node (.leaf ⟨0,0,0,0,0,0,2,4,4,2⟩) (.leaf ⟨0,0,0,0,0,0,3,3,3,3⟩))))) (.node (.node (.node (.node (.leaf ⟨0,0,0,0,0,1,0,1,6,4⟩) (.leaf ⟨0,0,0,0,0,1,0,2,6,3⟩)) (.node (.leaf ⟨0,0,0,0,0,1,0,3,6,2⟩) (.leaf ⟨0,0,0,0,0,1,0,4,6,1⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,1,0,5,6,0⟩) (.leaf ⟨0,0,0,0,0,1,1,0,5,5⟩)) (.node (.leaf ⟨0,0,0,0,0,1,1,1,5,4⟩) (.leaf ⟨0,0,0,0,0,1,1,2,5,3⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,0,0,1,1,3,5,2⟩) (.leaf ⟨0,0,0,0,0,1,1,4,5,1⟩)) (.node (.leaf ⟨0,0,0,0,0,1,1,5,5,0⟩) (.leaf ⟨0,0,0,0,0,1,2,0,4,5⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,1,2,1,4,4⟩) (.leaf ⟨0,0,0,0,0,1,2,2,4,3⟩)) (.node (.leaf ⟨0,0,0,0,0,1,2,3,4,2⟩) (.leaf ⟨0,0,0,0,0,1,2,4,4,1⟩)))))) (.node (.node (.node (.node (.node (.leaf ⟨0,0,0,0,0,1,2,5,4,0⟩) (.leaf ⟨0,0,0,0,0,1,3,0,3,5⟩)) (.node (.leaf ⟨0,0,0,0,0,1,3,1,3,4⟩) (.leaf ⟨0,0,0,0,0,1,3,2,3,3⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,2,0,2,6,2⟩) (.leaf ⟨0,0,0,0,0,2,0,3,6,1⟩)) (.node (.leaf ⟨0,0,0,0,0,2,0,4,6,0⟩) (.leaf ⟨0,0,0,0,0,2,1,1,5,3⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,0,0,2,1,2,5,2⟩) (.leaf ⟨0,0,0,0,0,2,1,3,5,1⟩)) (.node (.leaf ⟨0,0,0,0,0,2,1,4,5,0⟩) (.leaf ⟨0,0,0,0,0,2,2,0,4,4⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,2,2,1,4,3⟩) (.leaf ⟨0,0,0,0,0,2,2,2,4,2⟩)) (.node (.leaf ⟨0,0,0,0,0,2,2,3,4,1⟩) (.leaf ⟨0,0,0,0,0,2,2,4,4,0⟩))))) (.node (.node (.node (.node (.leaf ⟨0,0,0,0,0,2,3,0,3,4⟩) (.leaf ⟨0,0,0,0,0,2,3,1,3,3⟩)) (.node (.leaf ⟨0,0,0,0,0,2,3,2,3,2⟩) (.leaf ⟨0,0,0,0,0,3,0,3,6,0⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,3,1,1,5,2⟩) (.leaf ⟨0,0,0,0,0,3,1,2,5,1⟩)) (.node (.leaf ⟨0,0,0,0,0,3,1,3,5,0⟩) (.leaf ⟨0,0,0,0,0,3,2,1,4,2⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,0,0,3,2,2,4,1⟩) (.leaf ⟨0,0,0,0,0,3,2,3,4,0⟩)) (.node (.leaf ⟨0,0,0,0,0,3,3,0,3,3⟩) (.leaf ⟨0,0,0,0,0,3,3,1,3,2⟩))) (.node (.node (.leaf ⟨0,0,0,0,0,4,1,1,5,1⟩) (.leaf ⟨0,0,0,0,0,4,1,2,5,0⟩)) (.node (.leaf ⟨0,0,0,0,0,4,2,1,4,1⟩) (.leaf ⟨0,0,0,0,0,4,2,2,4,0⟩))))))) (.node (.node (.node (.node (.node (.node (.leaf ⟨0,0,0,0,0,4,3,1,3,1⟩) (.leaf ⟨0,0,0,0,0,5,1,1,5,0⟩)) (.node (.leaf ⟨0,0,0,0,1,1,1,1,4,4⟩) (.leaf ⟨0,0,0,0,1,1,1,2,4,3⟩))) (.node (.node (.leaf ⟨0,0,0,0,1,1,1,3,4,2⟩) (.leaf ⟨0,0,0,0,1,1,1,4,4,1⟩)) (.node (.leaf ⟨0,0,0,0,1,1,2,2,3,3⟩) (.leaf ⟨0,0,0,0,1,1,2,3,3,2⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,0,1,2,1,2,4,2⟩) (.leaf ⟨0,0,0,0,1,2,1,3,4,1⟩)) (.node (.leaf ⟨0,0,0,0,1,2,2,1,3,3⟩) (.leaf ⟨0,0,0,0,1,2,2,2,3,2⟩))) (.node (.node (.leaf ⟨0,0,0,0,1,2,2,3,3,1⟩) (.leaf ⟨0,0,0,0,1,3,2,2,3,1⟩)) (.node (.leaf ⟨0,0,0,0,2,2,2,2,2,2⟩) (.leaf ⟨0,0,0,1,0,1,0,1,6,3⟩))))) (.node (.node (.node (.node (.leaf ⟨0,0,0,1,0,1,0,2,6,2⟩) (.leaf ⟨0,0,0,1,0,1,0,3,6,1⟩)) (.node (.leaf ⟨0,0,0,1,0,1,0,4,6,0⟩) (.leaf ⟨0,0,0,1,0,1,1,0,5,4⟩))) (.node (.node (.leaf ⟨0,0,0,1,0,1,1,1,5,3⟩) (.leaf ⟨0,0,0,1,0,1,1,2,5,2⟩)) (.node (.leaf ⟨0,0,0,1,0,1,1,3,5,1⟩) (.leaf ⟨0,0,0,1,0,1,1,4,5,0⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,1,0,1,2,0,4,4⟩) (.leaf ⟨0,0,0,1,0,1,2,1,4,3⟩)) (.node (.leaf ⟨0,0,0,1,0,1,2,2,4,2⟩) (.leaf ⟨0,0,0,1,0,1,2,3,4,1⟩))) (.node (.node (.leaf ⟨0,0,0,1,0,1,2,4,4,0⟩) (.leaf ⟨0,0,0,1,0,1,3,0,3,4⟩)) (.node (.leaf ⟨0,0,0,1,0,1,3,1,3,3⟩) (.leaf ⟨0,0,0,1,0,1,3,2,3,2⟩)))))) (.node (.node (.node (.node (.node (.leaf ⟨0,0,0,1,0,2,0,2,6,1⟩) (.leaf ⟨0,0,0,1,0,2,0,3,6,0⟩)) (.node (.leaf ⟨0,0,0,1,0,2,1,0,5,3⟩) (.leaf ⟨0,0,0,1,0,2,1,1,5,2⟩))) (.node (.node (.leaf ⟨0,0,0,1,0,2,1,2,5,1⟩) (.leaf ⟨0,0,0,1,0,2,1,3,5,0⟩)) (.node (.leaf ⟨0,0,0,1,0,2,2,0,4,3⟩) (.leaf ⟨0,0,0,1,0,2,2,1,4,2⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,1,0,2,2,2,4,1⟩) (.leaf ⟨0,0,0,1,0,2,2,3,4,0⟩)) (.node (.leaf ⟨0,0,0,1,0,2,3,0,3,3⟩) (.leaf ⟨0,0,0,1,0,2,3,1,3,2⟩))) (.node (.node (.leaf ⟨0,0,0,1,0,3,1,0,5,2⟩) (.leaf ⟨0,0,0,1,0,3,1,1,5,1⟩)) (.node (.leaf ⟨0,0,0,1,0,3,1,2,5,0⟩) (.leaf ⟨0,0,0,1,0,3,2,0,4,2⟩))))) (.node (.node (.node (.node (.leaf ⟨0,0,0,1,0,3,2,1,4,1⟩) (.leaf ⟨0,0,0,1,0,3,2,2,4,0⟩)) (.node (.leaf ⟨0,0,0,1,0,3,3,0,3,2⟩) (.leaf ⟨0,0,0,1,0,3,3,1,3,1⟩))) (.node (.node (.leaf ⟨0,0,0,1,0,4,1,0,5,1⟩) (.leaf ⟨0,0,0,1,0,4,1,1,5,0⟩)) (.node (.leaf ⟨0,0,0,1,0,4,2,0,4,1⟩) (.leaf ⟨0,0,0,1,0,4,2,1,4,0⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,1,0,4,3,0,3,1⟩) (.leaf ⟨0,0,0,1,0,5,1,0,5,0⟩)) (.node (.leaf ⟨0,0,0,1,0,5,2,0,4,0⟩) (.leaf ⟨0,0,0,1,0,5,3,0,3,0⟩))) (.node (.node (.leaf ⟨0,0,0,1,1,0,1,1,4,4⟩) (.leaf ⟨0,0,0,1,1,0,1,2,4,3⟩)) (.node (.leaf ⟨0,0,0,1,1,0,1,3,4,2⟩) (.leaf ⟨0,0,0,1,1,0,1,4,4,1⟩))))))))
 def orbReps9_q1 : FT Mon5 7 := (.node (.node (.node (.node (.node (.node (.node (.leaf ⟨0,0,0,1,1,0,2,2,3,3⟩) (.leaf ⟨0,0,0,1,1,0,2,3,3,2⟩)) (.node (.leaf ⟨0,0,0,1,1,1,1,1,4,3⟩) (.leaf ⟨0,0,0,1,1,1,1,2,4,2⟩))) (.node (.node (.leaf ⟨0,0,0,1,1,1,1,3,4,1⟩) (.leaf ⟨0,0,0,1,1,1,1,4,4,0⟩)) (.node (.leaf ⟨0,0,0,1,1,1,2,0,3,4⟩) (.leaf ⟨0,0,0,1,1,1,2,1,3,3⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,1,1,1,2,2,3,2⟩) (.leaf ⟨0,0,0,1,1,1,2,3,3,1⟩)) (.node (.leaf ⟨0,0,0,1,1,1,2,4,3,0⟩) (.leaf ⟨0,0,0,1,1,2,1,2,4,1⟩))) (.node (.node (.leaf ⟨0,0,0,1,1,2,1,3,4,0⟩) (.leaf ⟨0,0,0,1,1,2,2,0,3,3⟩)) (.node (.leaf ⟨0,0,0,1,1,2,2,1,3,2⟩) (.leaf ⟨0,0,0,1,1,2,2,2,3,1⟩))))) (.node (.node (.node (.node (.leaf ⟨0,0,0,1,1,2,2,3,3,0⟩) (.leaf ⟨0,0,0,1,1,3,2,0,3,2⟩)) (.node (.leaf ⟨0,0,0,1,1,3,2,1,3,1⟩) (.leaf ⟨0,0,0,1,1,3,2,2,3,0⟩))) (.node (.node (.leaf ⟨0,0,0,1,1,4,2,0,3,1⟩) (.leaf ⟨0,0,0,1,1,4,2,1,3,0⟩)) (.node (.leaf ⟨0,0,0,1,1,5,2,0,3,0⟩) (.leaf ⟨0,0,0,1,2,0,2,0,2,5⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,1,2,0,2,1,2,4⟩) (.leaf ⟨0,0,0,1,2,0,2,2,2,3⟩)) (.node (.leaf ⟨0,0,0,1,2,1,2,1,2,3⟩) (.leaf ⟨0,0,0,1,2,1,2,2,2,2⟩))) (.node (.node (.leaf ⟨0,0,0,2,0,2,0,2,6,0⟩) (.leaf ⟨0,0,0,2,0,2,1,1,5,1⟩)) (.node (.leaf ⟨0,0,0,2,0,2,1,2,5,0⟩) (.leaf ⟨0,0,0,2,0,2,2,0,4,2⟩)))))) (.node (.node (.node (.node (.node (.leaf ⟨0,0,0,2,0,2,2,1,4,1⟩) (.leaf ⟨0,0,0,2,0,2,2,2,4,0⟩)) (.node (.leaf ⟨0,0,0,2,0,2,3,0,3,2⟩) (.leaf ⟨0,0,0,2,0,2,3,1,3,1⟩))) (.node (.node (.leaf ⟨0,0,0,2,0,3,1,1,5,0⟩) (.leaf ⟨0,0,0,2,0,3,2,0,4,1⟩)) (.node (.leaf ⟨0,0,0,2,0,3,2,1,4,0⟩) (.leaf ⟨0,0,0,2,0,3,3,0,3,1⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,2,0,4,2,0,4,0⟩) (.leaf ⟨0,0,0,2,0,4,3,0,3,0⟩)) (.node (.leaf ⟨0,0,0,2,1,1,1,1,4,2⟩) (.leaf ⟨0,0,0,2,1,1,1,2,4,1⟩))) (.node (.node (.leaf ⟨0,0,0,2,1,1,1,3,4,0⟩) (.leaf ⟨0,0,0,2,1,1,2,0,3,3⟩)) (.node (.leaf ⟨0,0,0,2,1,1,2,1,3,2⟩) (.leaf ⟨0,0,0,2,1,1,2,2,3,1⟩))))) (.node (.node (.node (.node (.leaf ⟨0,0,0,2,1,1,2,3,3,0⟩) (.leaf ⟨0,0,0,2,1,2,1,2,4,0⟩)) (.node (.leaf ⟨0,0,0,2,1,2,2,0,3,2⟩) (.leaf ⟨0,0,0,2,1,2,2,1,3,1⟩))) (.node (.node (.leaf ⟨0,0,0,2,1,2,2,2,3,0⟩) (.leaf ⟨0,0,0,2,1,3,2,0,3,1⟩)) (.node (.leaf ⟨0,0,0,2,1,3,2,1,3,0⟩) (.leaf ⟨0,0,0,2,2,0,2,2,2,2⟩)))) (.node (.node (.node (.leaf ⟨0,0,0,2,2,1,2,1,2,2⟩) (.leaf ⟨0,0,0,3,0,3,3,0,3,0⟩)) (.node (.leaf ⟨0,0,0,3,1,1,1,1,4,1⟩) (.leaf ⟨0,0,0,3,1,1,1,2,4,0⟩))) (.node (.node (.leaf ⟨0,0,0,3,1,1,2,1,3,1⟩) (.leaf ⟨0,0,0,3,1,1,2,2,3,0⟩)) (.node (.leaf ⟨0,0,0,3,1,2,2,1,3,0⟩) (.leaf ⟨0,0,0,3,2,1,2,1,2,1⟩))))))) (.node (.node (.node (.node (.node (.node (.leaf ⟨0,0,0,4,1,1,1,1,4,0⟩) (.leaf ⟨0,0,1,1,1,1,1,1,3,3⟩)) (.node (.leaf ⟨0,0,1,1,1,1,1,2,3,2⟩) (.leaf ⟨0,0,1,1,1,1,1,3,3,1⟩))) (.node (.node (.leaf ⟨0,0,1,1,1,1,2,2,2,2⟩) (.leaf ⟨0,0,1,1,1,2,1,2,3,1⟩)) (.node (.leaf ⟨0,0,1,1,1,2,2,1,2,2⟩) (.leaf ⟨0,0,1,2,1,2,2,1,2,1⟩)))) (.node (.node (.node (.leaf ⟨0,1,0,1,0,1,0,1,6,2⟩) (.leaf ⟨0,1,0,1,0,1,0,2,6,1⟩)) (.node (.leaf ⟨0,1,0,1,0,1,0,3,6,0⟩) (.leaf ⟨0,1,0,1,0,1,1,0,5,3⟩))) (.node (.node (.leaf ⟨0,1,0,1,0,1,1,1,5,2⟩) (.leaf ⟨0,1,0,1,0,1,1,2,5,1⟩)) (.node (.leaf ⟨0,1,0,1,0,1,1,3,5,0⟩) (.leaf ⟨0,1,0,1,0,1,2,0,4,3⟩))))) (.node (.node (.node (.node (.leaf ⟨0,1,0,1,0,1,2,1,4,2⟩) (.leaf ⟨0,1,0,1,0,1,2,2,4,1⟩)) (.node (.leaf ⟨0,1,0,1,0,1,2,3,4,0⟩) (.leaf ⟨0,1,0,1,0,1,3,0,3,3⟩))) (.node (.node (.leaf ⟨0,1,0,1,0,1,3,1,3,2⟩) (.leaf ⟨0,1,0,1,0,2,0,2,6,0⟩)) (.node (.leaf ⟨0,1,0,1,0,2,1,0,5,2⟩) (.leaf ⟨0,1,0,1,0,2,1,1,5,1⟩)))) (.node (.node (.node (.leaf ⟨0,1,0,1,0,2,1,2,5,0⟩) (.leaf ⟨0,1,0,1,0,2,2,0,4,2⟩)) (.node (.leaf ⟨0,1,0,1,0,2,2,1,4,1⟩) (.leaf ⟨0,1,0,1,0,2,2,2,4,0⟩))) (.node (.node (.leaf ⟨0,1,0,1,0,2,3,0,3,2⟩) (.leaf ⟨0,1,0,1,0,2,3,1,3,1⟩)) (.node (.leaf ⟨0,1,0,1,0,3,1,0,5,1⟩) (.leaf ⟨0,1,0,1,0,3,1,1,5,0⟩)))))) (.node (.node (.node (.node (.node (.leaf ⟨0,1,0,1,0,3,2,0,4,1⟩) (.leaf ⟨0,1,0,1,0,3,2,1,4,0⟩)) (.node (.leaf ⟨0,1,0,1,0,3,3,0,3,1⟩) (.leaf ⟨0,1,0,1,0,4,1,0,5,0⟩))) (.node (.node (.leaf ⟨0,1,0,1,0,4,2,0,4,0⟩) (.leaf ⟨0,1,0,1,0,4,3,0,3,0⟩)) (.node (.leaf ⟨0,1,0,1,1,0,1,0,4,4⟩) (.leaf ⟨0,1,0,1,1,0,1,1,4,3⟩)))) (.node (.node (.node (.leaf ⟨0,1,0,1,1,0,1,2,4,2⟩) (.leaf ⟨0,1,0,1,1,0,1,3,4,1⟩)) (.node (.leaf ⟨0,1,0,1,1,0,1,4,4,0⟩) (.leaf ⟨0,1,0,1,1,0,2,0,3,4⟩))) (.node (.node (.leaf ⟨0,1,0,1,1,0,2,1,3,3⟩) (.leaf ⟨0,1,0,1,1,0,2,2,3,2⟩)) (.node (.leaf ⟨0,1,0,1,1,0,2,3,3,1⟩) (.leaf ⟨0,1,0,1,1,0,2,4,3,0⟩))))) (.node (.node (.node (.node (.leaf ⟨0,1,0,1,1,1,1,1,4,2⟩) (.leaf ⟨0,1,0,1,1,1,1,2,4,1⟩)) (.node (.leaf ⟨0,1,0,1,1,1,1,3,4,0⟩) (.leaf ⟨0,1,0,1,1,1,2,0,3,3⟩))) (.node (.node (.leaf ⟨0,1,0,1,1,1,2,1,3,2⟩) (.leaf ⟨0,1,0,1,1,1,2,2,3,1⟩)) (.node (.leaf ⟨0,1,0,1,1,1,2,3,3,0⟩) (.leaf ⟨0,1,0,1,1,2,1,2,4,0⟩)))) (.node (.node (.node (.leaf ⟨0,1,0,1,1,2,2,0,3,2⟩) (.leaf ⟨0,1,0,1,1,2,2,1,3,1⟩)) (.node (.leaf ⟨0,1,0,1,1,2,2,2,3,0⟩) (.leaf ⟨0,1,0,1,1,3,2,0,3,1⟩))) (.node (.node (.leaf ⟨0,1,0,1,1,3,2,1,3,0⟩) (.leaf ⟨0,1,0,1,1,4,2,0,3,0⟩)) (.node (.leaf ⟨0,1,0,1,2,0,2,0,2,4⟩) (.leaf ⟨0,1,0,1,2,0,2,1,2,3⟩))))))))
@@ -6683,7 +6793,6 @@ def orbOracle9 (m : Mon5) : BitPath 9 :=
   | 5 => orbOracle9_sub5 m
   | _ => orbOracle9_sub6 m
 
-
 def youngOp_5 : YoungOp := [(1, ⟨0,1,2,3,4⟩, ⟨0,1,2,3,4⟩), (1, ⟨0,1,2,4,3⟩, ⟨0,1,2,4,3⟩), (1, ⟨0,1,3,2,4⟩, ⟨0,1,3,2,4⟩), (1, ⟨0,1,4,2,3⟩, ⟨0,1,3,4,2⟩), (1, ⟨0,1,3,4,2⟩, ⟨0,1,4,2,3⟩), (1, ⟨0,1,4,3,2⟩, ⟨0,1,4,3,2⟩), (1, ⟨0,2,1,3,4⟩, ⟨0,2,1,3,4⟩), (1, ⟨0,2,1,4,3⟩, ⟨0,2,1,4,3⟩), (1, ⟨0,3,1,2,4⟩, ⟨0,2,3,1,4⟩), (1, ⟨0,4,1,2,3⟩, ⟨0,2,3,4,1⟩), (1, ⟨0,3,1,4,2⟩, ⟨0,2,4,1,3⟩), (1, ⟨0,4,1,3,2⟩, ⟨0,2,4,3,1⟩), (1, ⟨0,2,3,1,4⟩, ⟨0,3,1,2,4⟩), (1, ⟨0,2,4,1,3⟩, ⟨0,3,1,4,2⟩), (1, ⟨0,3,2,1,4⟩, ⟨0,3,2,1,4⟩), (1, ⟨0,4,2,1,3⟩, ⟨0,3,2,4,1⟩), (1, ⟨0,3,4,1,2⟩, ⟨0,3,4,1,2⟩), (1, ⟨0,4,3,1,2⟩, ⟨0,3,4,2,1⟩), (1, ⟨0,2,3,4,1⟩, ⟨0,4,1,2,3⟩), (1, ⟨0,2,4,3,1⟩, ⟨0,4,1,3,2⟩), (1, ⟨0,3,2,4,1⟩, ⟨0,4,2,1,3⟩), (1, ⟨0,4,2,3,1⟩, ⟨0,4,2,3,1⟩), (1, ⟨0,3,4,2,1⟩, ⟨0,4,3,1,2⟩), (1, ⟨0,4,3,2,1⟩, ⟨0,4,3,2,1⟩), (1, ⟨1,0,2,3,4⟩, ⟨1,0,2,3,4⟩), (1, ⟨1,0,2,4,3⟩, ⟨1,0,2,4,3⟩), (1, ⟨1,0,3,2,4⟩, ⟨1,0,3,2,4⟩), (1, ⟨1,0,4,2,3⟩, ⟨1,0,3,4,2⟩), (1, ⟨1,0,3,4,2⟩, ⟨1,0,4,2,3⟩), (1, ⟨1,0,4,3,2⟩, ⟨1,0,4,3,2⟩), (1, ⟨2,0,1,3,4⟩, ⟨1,2,0,3,4⟩), (1, ⟨2,0,1,4,3⟩, ⟨1,2,0,4,3⟩), (1, ⟨3,0,1,2,4⟩, ⟨1,2,3,0,4⟩), (1, ⟨4,0,1,2,3⟩, ⟨1,2,3,4,0⟩), (1, ⟨3,0,1,4,2⟩, ⟨1,2,4,0,3⟩), (1, ⟨4,0,1,3,2⟩, ⟨1,2,4,3,0⟩), (1, ⟨2,0,3,1,4⟩, ⟨1,3,0,2,4⟩), (1, ⟨2,0,4,1,3⟩, ⟨1,3,0,4,2⟩), (1, ⟨3,0,2,1,4⟩, ⟨1,3,2,0,4⟩), (1, ⟨4,0,2,1,3⟩, ⟨1,3,2,4,0⟩), (1, ⟨3,0,4,1,2⟩, ⟨1,3,4,0,2⟩), (1, ⟨4,0,3,1,2⟩, ⟨1,3,4,2,0⟩), (1, ⟨2,0,3,4,1⟩, ⟨1,4,0,2,3⟩), (1, ⟨2,0,4,3,1⟩, ⟨1,4,0,3,2⟩), (1, ⟨3,0,2,4,1⟩, ⟨1,4,2,0,3⟩), (1, ⟨4,0,2,3,1⟩, ⟨1,4,2,3,0⟩), (1, ⟨3,0,4,2,1⟩, ⟨1,4,3,0,2⟩), (1, ⟨4,0,3,2,1⟩, ⟨1,4,3,2,0⟩), (1, ⟨1,2,0,3,4⟩, ⟨2,0,1,3,4⟩), (1, ⟨1,2,0,4,3⟩, ⟨2,0,1,4,3⟩), (1, ⟨1,3,0,2,4⟩, ⟨2,0,3,1,4⟩), (1, ⟨1,4,0,2,3⟩, ⟨2,0,3,4,1⟩), (1, ⟨1,3,0,4,2⟩, ⟨2,0,4,1,3⟩), (1, ⟨1,4,0,3,2⟩, ⟨2,0,4,3,1⟩), (1, ⟨2,1,0,3,4⟩, ⟨2,1,0,3,4⟩), (1, ⟨2,1,0,4,3⟩, ⟨2,1,0,4,3⟩), (1, ⟨3,1,0,2,4⟩, ⟨2,1,3,0,4⟩), (1, ⟨4,1,0,2,3⟩, ⟨2,1,3,4,0⟩), (1, ⟨3,1,0,4,2⟩, ⟨2,1,4,0,3⟩), (1, ⟨4,1,0,3,2⟩, ⟨2,1,4,3,0⟩), (1, ⟨2,3,0,1,4⟩, ⟨2,3,0,1,4⟩), (1, ⟨2,4,0,1,3⟩, ⟨2,3,0,4,1⟩), (1, ⟨3,2,0,1,4⟩, ⟨2,3,1,0,4⟩), (1, ⟨4,2,0,1,3⟩, ⟨2,3,1,4,0⟩), (1, ⟨3,4,0,1,2⟩, ⟨2,3,4,0,1⟩), (1, ⟨4,3,0,1,2⟩, ⟨2,3,4,1,0⟩), (1, ⟨2,3,0,4,1⟩, ⟨2,4,0,1,3⟩), (1, ⟨2,4,0,3,1⟩, ⟨2,4,0,3,1⟩), (1, ⟨3,2,0,4,1⟩, ⟨2,4,1,0,3⟩), (1, ⟨4,2,0,3,1⟩, ⟨2,4,1,3,0⟩), (1, ⟨3,4,0,2,1⟩, ⟨2,4,3,0,1⟩), (1, ⟨4,3,0,2,1⟩, ⟨2,4,3,1,0⟩), (1, ⟨1,2,3,0,4⟩, ⟨3,0,1,2,4⟩), (1, ⟨1,2,4,0,3⟩, ⟨3,0,1,4,2⟩), (1, ⟨1,3,2,0,4⟩, ⟨3,0,2,1,4⟩), (1, ⟨1,4,2,0,3⟩, ⟨3,0,2,4,1⟩), (1, ⟨1,3,4,0,2⟩, ⟨3,0,4,1,2⟩), (1, ⟨1,4,3,0,2⟩, ⟨3,0,4,2,1⟩), (1, ⟨2,1,3,0,4⟩, ⟨3,1,0,2,4⟩), (1, ⟨2,1,4,0,3⟩, ⟨3,1,0,4,2⟩), (1, ⟨3,1,2,0,4⟩, ⟨3,1,2,0,4⟩), (1, ⟨4,1,2,0,3⟩, ⟨3,1,2,4,0⟩), (1, ⟨3,1,4,0,2⟩, ⟨3,1,4,0,2⟩), (1, ⟨4,1,3,0,2⟩, ⟨3,1,4,2,0⟩), (1, ⟨2,3,1,0,4⟩, ⟨3,2,0,1,4⟩), (1, ⟨2,4,1,0,3⟩, ⟨3,2,0,4,1⟩), (1, ⟨3,2,1,0,4⟩, ⟨3,2,1,0,4⟩), (1, ⟨4,2,1,0,3⟩, ⟨3,2,1,4,0⟩), (1, ⟨3,4,1,0,2⟩, ⟨3,2,4,0,1⟩), (1, ⟨4,3,1,0,2⟩, ⟨3,2,4,1,0⟩), (1, ⟨2,3,4,0,1⟩, ⟨3,4,0,1,2⟩), (1, ⟨2,4,3,0,1⟩, ⟨3,4,0,2,1⟩), (1, ⟨3,2,4,0,1⟩, ⟨3,4,1,0,2⟩), (1, ⟨4,2,3,0,1⟩, ⟨3,4,1,2,0⟩), (1, ⟨3,4,2,0,1⟩, ⟨3,4,2,0,1⟩), (1, ⟨4,3,2,0,1⟩, ⟨3,4,2,1,0⟩), (1, ⟨1,2,3,4,0⟩, ⟨4,0,1,2,3⟩), (1, ⟨1,2,4,3,0⟩, ⟨4,0,1,3,2⟩), (1, ⟨1,3,2,4,0⟩, ⟨4,0,2,1,3⟩), (1, ⟨1,4,2,3,0⟩, ⟨4,0,2,3,1⟩), (1, ⟨1,3,4,2,0⟩, ⟨4,0,3,1,2⟩), (1, ⟨1,4,3,2,0⟩, ⟨4,0,3,2,1⟩), (1, ⟨2,1,3,4,0⟩, ⟨4,1,0,2,3⟩), (1, ⟨2,1,4,3,0⟩, ⟨4,1,0,3,2⟩), (1, ⟨3,1,2,4,0⟩, ⟨4,1,2,0,3⟩), (1, ⟨4,1,2,3,0⟩, ⟨4,1,2,3,0⟩), (1, ⟨3,1,4,2,0⟩, ⟨4,1,3,0,2⟩), (1, ⟨4,1,3,2,0⟩, ⟨4,1,3,2,0⟩), (1, ⟨2,3,1,4,0⟩, ⟨4,2,0,1,3⟩), (1, ⟨2,4,1,3,0⟩, ⟨4,2,0,3,1⟩), (1, ⟨3,2,1,4,0⟩, ⟨4,2,1,0,3⟩), (1, ⟨4,2,1,3,0⟩, ⟨4,2,1,3,0⟩), (1, ⟨3,4,1,2,0⟩, ⟨4,2,3,0,1⟩), (1, ⟨4,3,1,2,0⟩, ⟨4,2,3,1,0⟩), (1, ⟨2,3,4,1,0⟩, ⟨4,3,0,1,2⟩), (1, ⟨2,4,3,1,0⟩, ⟨4,3,0,2,1⟩), (1, ⟨3,2,4,1,0⟩, ⟨4,3,1,0,2⟩), (1, ⟨4,2,3,1,0⟩, ⟨4,3,1,2,0⟩), (1, ⟨3,4,2,1,0⟩, ⟨4,3,2,0,1⟩), (1, ⟨4,3,2,1,0⟩, ⟨4,3,2,1,0⟩)]
 lemma youngOp_5_isS5 : checkS5Op youngOp_5 = true := by decide +kernel
 lemma youngOp_5_valid : youngOp_5.isValid = true := by decide +kernel
@@ -6724,4 +6833,5 @@ def lhsVec : List ℤ := [
 ]
 lemma lhsVec_ok : checkLHSKron orbOracle9 orbReps9 lhsVec = true := by decide +kernel
 
-end DualSmaleLp.Deg6UnwL2
+end U6L2
+end DualSmaleLp
