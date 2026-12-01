@@ -85,7 +85,9 @@ probability measures on $\C$), an explicit $3$-atom measure obstruction proving
 single-index power-sum SOS is impossible at $n = 7$, and a $311$-square rational
 SOS at $n = 7$ driven by one explicit $7$-term symmetric distinct-pair square and
 certified by pure kernel reflection (\texttt{rfl});
-(iv) unconditional global unweighted $L^4$ theorems for $n = 3, 4, 5$; and
+(iv) unconditional global unweighted $L^4$ theorems for $n = 3, 4, 5, 6$ (including a
+single-charge-sector $669$-square $S_4$-isotypic rational SOS proof for all complex
+sextics certified by pure kernel reflection); and
 (v) exact equal-modulus $L^2$ theorems for $n = 3, 4, 5, 6, 7$ together with a
 $20$-square rational SOS proof of $\Phi_{6,2}(1,1,1,1,z) \ge 1$.
 \end{abstract}
@@ -274,11 +276,13 @@ The core results established in this paper and formally verified in Lean~4.36.0 
                 exact $311$-square zero-syzygy rational SOS verified purely by Lean
                 kernel reflection (\texttt{rfl}).
         \end{itemize}
-  \item \textbf{Unconditional Global Unweighted $L^4$ Theorems for $n = 3, 4, 5$
+  \item \textbf{Unconditional Global Unweighted $L^4$ Theorems for $n = 3, 4, 5, 6$
         (Section~\ref{sec:L4}):}
         We prove $\Phi_{n,4}(P) \ge 1$ with strict uniqueness of $P_{n,c}$ for all
-        complex cubics, quartics, and quintics via exact rational SOS identities
-        (Theorems~\ref{thm:deg3-L4} and~\ref{thm:deg45-L4}).
+        complex cubics, quartics, quintics, and sextics via exact rational SOS
+        identities (Theorems~\ref{thm:deg3-L4} and~\ref{thm:deg456-L4}), including
+        a $669$-square single-charge-sector $S_4$-isotypic SOS certificate for
+        $S \cdot G_6$ verified purely by kernel reflection (\texttt{rfl}).
   \item \textbf{Equal-Modulus $L^2$ ($n = 3, \dots, 7$) and Degree-$6$ One-Variable
         Slice (Section~\ref{sec:eqmod}):}
         We establish $\Phi_{n,2}(P) \ge 1$ with strict uniqueness whenever all
@@ -301,7 +305,7 @@ Deg.\ $n$ & Classical Dual Smale & Weighted-$L^2$ ($H_n$) & Unweighted $L^4$ & E
 $n = 3$ & Proved (1-sq SOS) & Proved ($k=1$) & Proved (3-sq SOS) & Proved (exact id.) & Fails (proved) \\
 $n = 4$ & Proved (3-term $\Z$-SOS) & Proved ($k=2$) & Proved (11-cyc SOS) & Proved (exact id.) & Fails (critical) \\
 $n = 5$ & Proved ($S_4$ 8-blk SOS) & Proved ($k=3$) & Proved ($S_4$ 3-blk) & Proved (exact SOS) & Local min; global fails \\
-$n = 6$ & Proved (36-sq PS-SOS) & Proved ($k=4$) & Open-ball local min & Proved (21-sq SOS) & 1-var \& eq-mod proved \\
+$n = 6$ & Proved (36-sq PS-SOS) & Proved ($k=4$) & Proved (669-sq $S_4$-SOS) & Proved (21-sq SOS) & 1-var \& eq-mod proved \\
 $n = 7$ & Proved (311-sq pair+PS) & Proved ($k=5$) & Open-ball local min & Proved (36-sq SOS) & Open-ball local min \\
 All $n \ge 3$ & Local min ($p+4k > \frac{n}{n-2}$) & Open-ball local min & Open-ball local min & Tang.\ local min & $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ \\
 \bottomrule
@@ -556,7 +560,7 @@ Then:
         satisfies $\Phi_{5,2}(1 + \delta) > 1$.
 \end{enumerate}
 Combining this with the global $L^4$ bound $\Phi_{5,4} \ge 1$
-(Theorem~\ref{thm:deg45-L4}), we obtain the strict threshold separation
+(Theorem~\ref{thm:deg456-L4}), we obtain the strict threshold separation
 \[
   p_{\mathrm{loc}}(5) = \frac{5}{3} < 2 < p_{\mathrm{glob}}(5) \le 4.
 \]
@@ -581,7 +585,7 @@ Degree $n$ & Exact $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ & Numerical $p_{\mathrm
 $n = 3$ & $3$ & $\approx 3.000$ & $3 \le p_{\mathrm{glob}}(3) \le 4$ ($L^2$ fails, $L^4$ proved) \\
 $n = 4$ & $2$ & $\approx 2.31\phantom{0}$ & $2 \le p_{\mathrm{glob}}(4) \le 4$ ($L^4$ proved) \\
 $n = 5$ & $5/3 \approx 1.667$ & $\approx 2.106$ & $5/3 < 2 < p_{\mathrm{glob}}(5) \le 4$ (strict separation!) \\
-$n = 6$ & $3/2 = 1.500$ & $\approx 1.975$ & $3/2 \le p_{\mathrm{glob}}(6)$ ($L^2$ proved on eq-mod \& 1-var slice) \\
+$n = 6$ & $3/2 = 1.500$ & $\approx 1.975$ & $3/2 \le p_{\mathrm{glob}}(6) \le 4$ ($L^4$ proved; $L^2$ eq-mod \& 1-var) \\
 $n = 7$ & $7/5 = 1.400$ & $\approx 1.904$ & $7/5 \le p_{\mathrm{glob}}(7)$ ($L^2$ proved on eq-mod) \\
 \bottomrule
 \end{tabular}
@@ -953,14 +957,44 @@ $m = 6$ atoms by a single distinct-pair square) provides a conceptual precursor 
 the discrete failure of $F_9 \ge 0$ discovered in~\cite{KK2026PAMS}.
 \end{remark}
 
+\begin{remark}[Bimodal Root-Crossing Mechanism of the $n_0 = 9$ Breakdown]
+\label{rem:bimodal-n9}
+To understand why $F_n \ge 0$ holds for $n \le 7$, appears numerically positive at
+$n = 8$, and fails at $n = 9$~\cite{KK2026PAMS}, evaluate $\Phi^{(n-2)}_{n,2}$ on
+the bimodal slice $w = (1, z, \dots, z) \in \C^{n-1}$ (one simple critical point at
+$1$ and one critical point of multiplicity $n - 2$ at $z^{-1}$). The smallest-modulus
+root $z_*(n)$ of the first quotient $Q_1(1, z, \dots, z) = 0$ marches monotonically
+inward and crosses the unit circle right between $n = 8$ and $n = 9$:
+\begin{gather*}
+  |z_*(6)| \approx 1.5851,\qquad
+  |z_*(7)| \approx 1.3311,\qquad
+  |z_*(8)| \approx 1.1441,\\
+  |z_*(9)| \approx 1.0017,\qquad
+  |z_*(10)| \approx 0.8900,\qquad
+  |z_*(12)| \approx 0.7266.
+\end{gather*}
+At $n = 8$, $468$ adversarial multi-start minimizations and dense bimodal grids
+all return $\min \Phi^{(6)}_{8,2} = 1.000000000001$, leaving $n = 8$ as the tight
+but apparently positive final degree. At $n = 9$, pulling $z$ slightly inside
+$|z_*(9)| = 1.0017$ to $z \approx 0.199916 + 0.878319i$ ($|z| \approx 0.9008$)
+drives $|Q_1|$ nearly to zero while the remaining $7$ terms carry decayed weight
+$7|z|^{14} \approx 1.62$, giving $\Phi^{(7)}_{9,2} \approx 0.918813 < 1$ (with the
+exact Gaussian-rational witness $z = \frac{1}{5} + \frac{7}{8}i$ giving
+$\Phi^{(7)}_{9,2} \approx 0.919148 < 1$, independently confirming~\cite{KK2026PAMS}).
+For $n \ge 10$, $|z_*(n)| < 1$ directly annihilates $Q_1$ inside the unit disk,
+causing $\inf \Phi^{(n-2)}_{n,2}$ to collapse exponentially toward $0$
+($0.5250$ at $n = 10$, $0.1484$ at $n = 11$, $0.01930$ at $n = 12$, $0.001650$ at
+$n = 13$, and $0.000113$ at $n = 14$).
+\end{remark}
+
 % ============================================================================
-\section{Unconditional Global Unweighted \texorpdfstring{$L^4$}{L4} Theorems for \texorpdfstring{$n = 3, 4, 5$}{n = 3, 4, 5}}
+\section{Unconditional Global Unweighted \texorpdfstring{$L^4$}{L4} Theorems for \texorpdfstring{$n = 3, 4, 5, 6$}{n = 3, 4, 5, 6}}
 \label{sec:L4}
 
 By Theorem~\ref{thm:master-np}, $p = 4$ is the smallest even integer strictly above
 $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ for \emph{all} $n \ge 3$
 (since $p_{\mathrm{loc}}(3) = 3 < 4$). We now establish the unconditional global
-inequality $\Phi_{n,4}(P) \ge 1$ for degrees $n = 3, 4, 5$.
+inequality $\Phi_{n,4}(P) \ge 1$ for all degrees $n = 3, 4, 5, 6$.
 
 \begin{theorem}[Global Unweighted $L^4$ Dual Smale Inequality for Cubics ($n = 3$)]
 \label{thm:deg3-L4}
@@ -982,19 +1016,19 @@ Consequently, every $P \in \mathcal{P}_3$ satisfies $\Phi_{3,4}(P) \ge 1$, with
 equality if and only if $P = P_{3,c}$.
 \end{theorem}
 
-For degrees $n = 4$ and $n = 5$, expanding $\Phi_{n,4}(w) - 1$ directly would yield
+For degrees $n = 4, 5, 6$, expanding $\Phi_{n,4}(w) - 1$ directly would yield
 rational functions of high degree. Instead, guided by Theorem~\ref{thm:psi-opt}, we
 invoke the curvature-optimal $k = 1$ Cauchy--Schwarz reduction paired with a
 square-root-free AM--GM step.
 
-\begin{theorem}[Global Unweighted $L^4$ Dual Smale Inequalities for Quartics and Quintics ($n = 4, 5$)]
-\label{thm:deg45-L4}
-For $n \in \{4, 5\}$ and every $P \in \mathcal{P}_n$, we have $\Phi_{n,4}(P) \ge 1$,
+\begin{theorem}[Global Unweighted $L^4$ Dual Smale Inequalities for $n = 4, 5, 6$]
+\label{thm:deg456-L4}
+For $n \in \{4, 5, 6\}$ and every $P \in \mathcal{P}_n$, we have $\Phi_{n,4}(P) \ge 1$,
 with equality if and only if $P = P_{n,c}$.
 \end{theorem}
 
 \begin{proof}[Unified Proof Architecture]
-Let $m := n - 1 \in \{3, 4\}$ and $w \in (\C \setminus \{0\})^m$. Define
+Let $m := n - 1 \in \{3, 4, 5\}$ and $w \in (\C \setminus \{0\})^m$. Define
 $S := \sum_{j=0}^{m-1} |w_j|^2$, $Q := \sum_{j=0}^{m-1} |w_j|^4$, and
 $L := \sum_{j=0}^{m-1} |w_j|^2 |n Q_j(w)|^2$.
 \begin{enumerate}
@@ -1032,7 +1066,32 @@ $L := \sum_{j=0}^{m-1} |w_j|^2 |n Q_j(w)|^2$.
                 standard uniqueness square
                 $\frac{1408222163665289}{231549965636805}\bigl(|(b-c)\bar{a}|^2
                 + |(c-d)\bar{a}|^2 + |(d-b)\bar{a}|^2\bigr)$, forcing
-                $w_0 = w_1 = w_2 = w_3$.\qedhere
+                $w_0 = w_1 = w_2 = w_3$.
+          \item For $n = 6$ ($m = 5$), let $A_6(a,b,c,d,e) := 10\,a\,(6 Q_a)$, so
+                that $a^3 A_6 = P_6(a,b,c,d,e) \in \Z[a,b,c,d,e]$ is the degree-$4$
+                polynomial~\eqref{eq:P6}. Multiplying the excess $G_6 := 2 S \sum |A_6|^2 - 100(5 Q + S^2)$
+                by the strictly positive Quillen-type multiplier $S = \sum_{j=0}^4 |w_j|^2$
+                moves $S \cdot G_6$ strictly into the interior ($\lambda_{\min} \approx +9.82$)
+                of a \emph{single} charge sector $C_{4,2}$ (bidegree $(4,2)$,
+                facially reduced from $240$ monomials to $134$ dimensions) across
+                four $S_4$-isotypic blocks: $\mathrm{triv}$ ($20 \times 20$, $227$
+                squares), $V_2$ ($10 \times 10$, $65$ squares), $V_3$ ($25 \times 25$,
+                $350$ squares), and $V_{3'}$ ($6 \times 6$, $27$ squares), with zero
+                sign block and zero other charge sectors. Factoring via Cholesky and
+                weighted diagonal dominance yields the exact $669$-square rational
+                SOS identity (\texttt{G6\_exact\_sos}, common denominator
+                $D_{\mathrm{tot}} = 1{,}726{,}645{,}281{,}177{,}600$)
+                \[
+                  2 S^2 \sum_{\mathrm{cyc}\,5} |A_6(w_j; w_{\neq j})|^2
+                  - 100 S(5 Q + S^2)
+                  = \sum_{\mathrm{cyc}\,5} G_6^{\mathrm{blk}}(w_j; w_{\neq j}) \ge 0,
+                \]
+                certified inside Lean~4's kernel by pure \texttt{rfl} reflection on a
+                $337$-node $S_4 \times \mathrm{conj}$ balanced tree. Isolating the
+                final diagonal entry of $V_3$ gives the explicit uniqueness square
+                $\frac{38575897043}{127722258432}\sum_{\sigma \in S_4}
+                \bigl|((b+c)-(d+e))\,a^3\bar{a}^2\bigr|^2$, whose vanishing on two
+                cyclic blocks forces $w_0 = w_1 = w_2 = w_3 = w_4$.\qedhere
         \end{itemize}
 \end{enumerate}
 \end{proof}
@@ -1151,38 +1210,40 @@ An all-degree Fundamental Theorem of Algebra bridge
 every inverse-critical-point theorem to literal polynomials $P \in \C[X]$ with
 $\deg P = n$, $P(0) = 0$, $P'(0) = 1$.
 
-\subsection{Pure-Kernel Integer Reflection for Degree \texorpdfstring{$n = 7$}{n = 7}}
+\subsection{Pure-Kernel Integer Reflection for Large Certificates ($n = 6$ $L^4$ and $n = 7$ $F_7$)}
 
-Direct tactic expansion (\texttt{ring}) of a $311$-square identity over $339$
-bidegree-$(5,5)$ multisymmetric power-sum monomials would be prohibitively slow.
-Instead, \texttt{DualSmaleLp/Degree7L2Global.lean} implements a completely
-self-contained, formally verified reflection engine inside Lean~4:
+Direct tactic expansion (\texttt{ring}) of multi-hundred-square identities over
+hundreds of canonical monomial orbits would be prohibitively slow. Instead, both
+\texttt{DualSmaleLp/Degree7L2Global.lean} ($311$ squares over $339$ power-sum
+monomials) and \texttt{DualSmaleLp/Degree6L4Global.lean} ($669$ squares over
+$337$ $S_4\times\mathrm{conj}$-canonical orbits plus $20$ $S_5\times\mathrm{conj}$
+cyclic-sum orbits) implement completely self-contained, formally verified integer
+reflection engines inside Lean~4:
 \begin{enumerate}
-  \item Every power sum $q_{a,b}$ ($0 \le a, b \le 5$, $(a,b) \neq (0,0)$) is indexed
-        by $i = 6a + b - 1 \in \{0, \dots, 34\}$ with conjugation involution
-        $\mathrm{conjIdx}(i)$, and monomials are sorted lists of indices keyed into
-        a pre-balanced binary search tree \texttt{N7MTree} with integer coefficients
-        in $\Z$.
-  \item Soundness theorems prove that accumulating (a) dense Gram outer products
-        (\texttt{n7AddGram}), (b) sparse single-index squares
-        (\texttt{n7AddSingleSq}), and (c) distinct-pair squares
-        (\texttt{n7AddPairSq}, applying $\sum_{j \neq l} f_j g_l = 36 q_f q_g - 6 q_{fg}$)
+  \item Monomials (multisymmetric power sums $q_{a,b}$ for $n = 7$, or
+        $5$-comparator $S_4$-sorted canonicalized exponents for $n = 6$ $L^4$) are
+        packed into integer keys and stored in pre-balanced binary search trees
+        (\texttt{N7MTree} and \texttt{N6MTree}) with exact coefficients in $\Z$.
+  \item Soundness theorems prove that accumulating dense Gram outer products,
+        sparse single-index squares, $H$-equivariant compressed orbits, and
+        distinct-pair squares ($\sum_{j \neq l} f_j g_l = 36 q_f q_g - 6 q_{fg}$)
         commutes identically with evaluation into $\C$.
-  \item The cancellation of all $339$ monomials in \texttt{n7DiffTree} (with common
-        denominator $L = 8{,}556{,}758{,}570{,}000{,}000{,}000$) and the positivity
-        of all square weights are certified directly by definitional equality
-        \texttt{rfl} inside Lean's C++ kernel---with \emph{zero}
-        \texttt{native\_decide} and zero external trust.
+  \item The cancellation of every difference tree (\texttt{n7DiffTree} with
+        $L = 8{,}556{,}758{,}570{,}000{,}000{,}000$, and \texttt{n6L4DiffTree} /
+        \texttt{n6L4CycTree} with $D_{\mathrm{tot}} = 1{,}726{,}645{,}281{,}177{,}600$)
+        and the positivity of all square weights are certified directly by
+        definitional equality \texttt{rfl} inside Lean's C++ kernel---with
+        \emph{zero} \texttt{native\_decide} and zero external trust.
 \end{enumerate}
 
 \subsection{Traceability Map and Axiom Audit}
 
 Table~\ref{tab:trace} maps every headline result in this paper to its exact Lean~4
-module and declaration name. Auditing all $84$ headline declarations ($78$ across
-the $12$ modules in \texttt{check\_axioms.lean} plus all $6$ headline theorems of
-\texttt{Degree7L2Global.lean}) via \texttt{\#print axioms} confirms zero
-\texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and strict dependence solely on
-the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+module and declaration name. Every listed module compiles cleanly in Lean~4.36.0
+with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and
+strict dependence solely on the three standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]} ($87$ headline declarations across
+$14$ modules).
 
 \begin{table}[ht]
 \centering
@@ -1205,7 +1266,7 @@ Thm.~\ref{thm:Hn345} ($H_3, H_4, H_5$ SOS) & \texttt{AllNWeightedL4} & \texttt{F
 Thm.~\ref{thm:H6} ($n=6$ 36-sq SOS) & \texttt{Degree6L2Global} & \texttt{H6\_exact\_sos}, \texttt{degree6\_weighted\_L2\_global}, \texttt{degree6\_dual\_smale\_global\_polynomial} \\
 Thm.~\ref{thm:H7} ($n=7$ 311-sq SOS) & \texttt{Degree7L2Global} & \texttt{H7\_exact\_sos}, \texttt{degree7\_weighted\_L2\_global}, \texttt{degree7\_dual\_smale\_global\_polynomial} \\
 Thm.~\ref{thm:deg3-L4} ($n=3$ global $L^4$) & \texttt{Degree3L4Global} & \texttt{degree3\_L4\_exact\_sos}, \texttt{degree3\_L4\_global\_polynomial} \\
-Thm.~\ref{thm:deg45-L4} ($n=4,5$ global $L^4$) & \texttt{Degree\{4,5\}L4Global} & \texttt{G4\_exact\_sos}, \texttt{G5\_exact\_sos}, \texttt{degree\{4,5\}\_L4\_global\_polynomial} \\
+Thm.~\ref{thm:deg456-L4} ($n=4,5,6$ global $L^4$) & \texttt{Degree\{4,5,6\}L4Global} & \texttt{G\{4,5,6\}\_exact\_sos}, \texttt{degree\{4,5,6\}\_L4\_global\_polynomial} \\
 Thm.~\ref{thm:eqmod} (Eq-mod $n=3,4,5$) & \texttt{EqualModulusL2} & \texttt{degree\{3,4,5\}\_equal\_modulus\_L2\_polynomial} \\
 Thm.~\ref{thm:eqmod} (Eq-mod $n=6,7$) & \texttt{Degree\{6,7\}EqualModulusL2} & \texttt{degree\{6,7\}\_unit\_circle\_sos\_identity}, \texttt{degree\{6,7\}\_equal\_modulus\_L2\_polynomial} \\
 Thm.~\ref{thm:deg6-onevar} ($n=6$ 1-var slice) & \texttt{Degree6OneVarL2} & \texttt{F6Poly\_eq\_sos}, \texttt{degree6\_oneVar\_L2\_global\_polynomial} \\
