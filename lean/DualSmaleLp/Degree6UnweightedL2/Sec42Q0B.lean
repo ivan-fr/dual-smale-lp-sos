@@ -1,6 +1,9 @@
+import DualSmaleLp.Degree6UnweightedL2.Q0Split
 import DualSmaleLp.Degree6UnweightedL2.Sec42Defs
 import DualSmaleLp.Degree6UnweightedL2.Sec42BasisB
 import DualSmaleLp.Degree6UnweightedL2.Sec42DeltasB
+import DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32a
+import DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32b
 
 open scoped BigOperators
 open Polynomial Complex
@@ -35,31 +38,23 @@ def q0Vec_42B : List ℤ := [
   12950213469696, -4345557033600, 1961665318272, -883192616256, -14228754279552, 13156426610688, 4140245171712, 2520957395712, -8906860647360, -721787500032, -26523368647680, -27065730839808, -32495671208064, 5394919092096, 50336316667776,
   10245628237440, 9668524543968, 11314102312320
 ]
-private lemma q0Vec_42B_ok : checkSectorQ0Kron orbOracle9 orbReps9 secOracle_42 secReps_42 1050 M_orbs_42 tau_42_32 Q0_42_32 gen_42_32 y_42_32 [] [] [] [] [] [] [] [] [] [] [] [] q0Vec_42B = true := by decide +kernel
+
+private lemma part_42_32_ok : checkRowPartition 55 [c42_32a_idxs, c42_32b_idxs] = true := by decide +kernel
+private lemma sum_42B_ok : checkVecSumEq [c42_32a_q0, c42_32b_q0] q0Vec_42B = true := by decide +kernel
 
 theorem sec42q0b_rhs_nonneg (ζ : Fin 5 → ℂ) :
     0 ≤ ((certMlcm : ℂ) * evalOrbVec orbReps9 q0Vec_42B ζ + (24 : ℂ) * ((evalOrbVec orbReps9 delVec_42_32_a ζ + evalOrbVec orbReps9 delVec_42_32_b ζ))).re := by
   have hpsd_42_32 := blockFormFull_re_nonneg 55 1000 certMlcm Q0_42_32 L_42_32 del_42_32 rm_42_32 v_42_32 dd_42_32_ok del_42_32_ok ζ
-  have hddm_42_32 := checkBlockDD_Q0_meta dd_42_32_ok
   have hdelm_42_32 := checkBlockDeltas_meta del_42_32_ok
   have hsp_42_32 := blockFormFull_split 55 certMlcm hdelm_42_32.1 Q0_42_32 del_42_32 v_42_32 hdelm_42_32.2 ζ
-  have hbas_42_32 := checkBasisRowsKron_sound secOracle_42 secReps_42 M_orbs_42 youngOp_32 tau_42_32 v_42_32 gen_42_32 y_42_32 rfl basis_42_32_ok
   have hdv_42_32 := eval_delVec_42_32 ζ
-  have hq0 := eval_checkSectorQ0Kron (d0 := 55) (d1 := 0) (d2 := 0) (d3 := 0) (secLen := 1050)
-    orbOracle9 orbReps9 secOracle_42 secReps_42 M_orbs_42
-    youngOp_32 youngOp_5 youngOp_5 youngOp_5
-    youngOp_32_valid youngOp_5_valid youngOp_5_valid youngOp_5_valid
-    tau_42_32 [] [] []
-    Q0_42_32 [] [] []
-    v_42_32 [] [] []
-    gen_42_32 [] [] []
-    y_42_32 [] [] [] q0Vec_42B
-    hddm_42_32.1 hddm_42_32.2 hbas_42_32.1 hbas_42_32.2.1 hbas_42_32.2.2.1 hbas_42_32.2.2.2.1 hbas_42_32.2.2.2.2
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    q0Vec_42B_ok ζ
-  simp only [blockQ0_zero] at hq0
+  have h32_part := blockQ0_eq_sum_chunks 55 [c42_32a_idxs, c42_32b_idxs] Q0_42_32 v_42_32 ζ part_42_32_ok
+  have hsum := evalOrbVec_of_checkVecSumEq orbReps9 [c42_32a_q0, c42_32b_q0] q0Vec_42B sum_42B_ok ζ
+  have hq0 : evalOrbVec orbReps9 q0Vec_42B ζ = (24 : ℂ) * (blockQ0 55 Q0_42_32 v_42_32 ζ + 0 + 0 + 0) := by
+    rw [← hsum]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at h32_part ⊢
+    rw [c42_32a_eval ζ, c42_32b_eval ζ, ← h32_part]
+    ring
   have hgoal := combine_1_block_nonneg certMlcm certMlcm_pos hq0 hsp_42_32 hpsd_42_32
   rw [← hdv_42_32] at hgoal
   exact hgoal

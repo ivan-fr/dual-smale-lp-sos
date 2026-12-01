@@ -7,7 +7,7 @@ on:
 
 jobs:
   stage1-defs:
-    name: Stage 1 — Defs, Core, DeltaFast & Sector Defs (12 PSD Checks)
+    name: Stage 1 — Defs, Core, DeltaFast, Q0Split & Sector Defs (12 PSD Checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
         working-directory: lean
         run: |
           lake exe cache get
-          lake build DualSmaleLp.Defs DualSmaleLp.Degree6UnweightedL2.Core DualSmaleLp.Degree6UnweightedL2.DeltaFast DualSmaleLp.Degree6UnweightedL2.Sec51Defs DualSmaleLp.Degree6UnweightedL2.Sec42Defs DualSmaleLp.Degree6UnweightedL2.Sec33Defs
+          lake build DualSmaleLp.Defs DualSmaleLp.Degree6UnweightedL2.Core DualSmaleLp.Degree6UnweightedL2.DeltaFast DualSmaleLp.Degree6UnweightedL2.Q0Split DualSmaleLp.Degree6UnweightedL2.Sec51Defs DualSmaleLp.Degree6UnweightedL2.Sec42Defs DualSmaleLp.Degree6UnweightedL2.Sec33Defs
       - name: Package Stage 1 artifacts
         run: tar -czf s1-defs.tar.gz -C lean .lake/build
       - uses: actions/upload-artifact@v4
@@ -134,7 +134,7 @@ jobs:
           path: s2-${{ matrix.shard }}.tar.gz
           retention-days: 1
 
-  stage3-deltas:
+  stage3-deltas-and-sec33q0:
     name: Stage 3 — ${{ matrix.shard }}
     needs: [stage1-defs, stage2-basis]
     runs-on: ubuntu-latest
@@ -152,6 +152,26 @@ jobs:
             target: DualSmaleLp.Degree6UnweightedL2.Sec33DeltasA
           - shard: Sec33DeltasB
             target: DualSmaleLp.Degree6UnweightedL2.Sec33DeltasB
+          - shard: Sec33Q0_5
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5
+          - shard: Sec33Q0_41a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41a
+          - shard: Sec33Q0_41b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41b
+          - shard: Sec33Q0_32a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32a
+          - shard: Sec33Q0_32b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32b
+          - shard: Sec33Q0_32c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32c
+          - shard: Sec33Q0_311a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311a
+          - shard: Sec33Q0_311b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311b
+          - shard: Sec33Q0_311c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311c
+          - shard: Sec33Q0_311d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311d
     steps:
       - uses: actions/checkout@v4
       - name: Install elan & Lean 4.36.0
@@ -186,9 +206,9 @@ jobs:
           path: s3-${{ matrix.shard }}.tar.gz
           retention-days: 1
 
-  stage4-q0:
+  stage4-sec42q0:
     name: Stage 4 — ${{ matrix.shard }}
-    needs: [stage1-defs, stage2-basis, stage3-deltas]
+    needs: [stage1-defs, stage2-basis, stage3-deltas-and-sec33q0]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -196,16 +216,16 @@ jobs:
         include:
           - shard: Sec42Q0A
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0A
-          - shard: Sec42Q0B
-            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0B
-          - shard: Sec42Q0C
-            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0C
-          - shard: Sec33Q0A
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0A
-          - shard: Sec33Q0B
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0B
-          - shard: Sec33Q0C
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0C
+          - shard: Sec42Q0_32a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32a
+          - shard: Sec42Q0_32b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32b
+          - shard: Sec42Q0_311a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311a
+          - shard: Sec42Q0_311b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311b
+          - shard: Sec42Q0_311c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311c
     steps:
       - uses: actions/checkout@v4
       - name: Install elan & Lean 4.36.0
@@ -242,7 +262,7 @@ jobs:
 
   stage5-verify:
     name: Stage 5 — Assemble DualSmaleLp & Audit All 89 Axioms
-    needs: [stage1-defs, stage2-basis, stage3-deltas, stage4-q0]
+    needs: [stage1-defs, stage2-basis, stage3-deltas-and-sec33q0, stage4-sec42q0]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -263,7 +283,7 @@ jobs:
             echo "Restoring $f"
             tar -xzf "$f" -C lean
           done
-      - name: Build final DualSmaleLp target
+      - name: Build final assemblers & DualSmaleLp target
         working-directory: lean
         run: lake build DualSmaleLp
       - name: Audit axioms & forbid sorry/admit/native_decide

@@ -1,6 +1,10 @@
+import DualSmaleLp.Degree6UnweightedL2.Q0Split
 import DualSmaleLp.Degree6UnweightedL2.Sec33Defs
 import DualSmaleLp.Degree6UnweightedL2.Sec33BasisA
 import DualSmaleLp.Degree6UnweightedL2.Sec33DeltasA
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41a
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41b
 
 open scoped BigOperators
 open Polynomial Complex
@@ -35,37 +39,29 @@ def q0Vec_33A : List ℤ := [
   22462095937824, 1924993619232, -2113830539328, 28658686051872, 25913906771904, 30062984170176, 15122713497984, -17184919248, -20601488218464, -23676393678048, -17541218457792, -148613513292000, 127931756667552, 61524990013824, -60355449661536,
   47832932515872, 72558701183904, -61304546732880
 ]
-private lemma q0Vec_33A_ok : checkSectorQ0Kron orbOracle9 orbReps9 secOracle_33 secReps_33 1225 M_orbs_33 tau_33_5 Q0_33_5 gen_33_5 y_33_5 tau_33_41 Q0_33_41 gen_33_41 y_33_41 [] [] [] [] [] [] [] [] q0Vec_33A = true := by decide +kernel
+
+private lemma part_33_5_ok : checkRowPartition 29 [c33_5_idxs] = true := by decide +kernel
+private lemma part_33_41_ok : checkRowPartition 73 [c33_41a_idxs, c33_41b_idxs] = true := by decide +kernel
+private lemma sum_33A_ok : checkVecSumEq [c33_5_q0, c33_41a_q0, c33_41b_q0] q0Vec_33A = true := by decide +kernel
 
 theorem sec33q0a_rhs_nonneg (ζ : Fin 5 → ℂ) :
     0 ≤ ((certMlcm : ℂ) * evalOrbVec orbReps9 q0Vec_33A ζ + (24 : ℂ) * ((evalOrbVec orbReps9 delVec_33_41_a ζ + evalOrbVec orbReps9 delVec_33_41_b ζ))).re := by
   have hpsd_33_5 := blockFormFull_re_nonneg 29 100000 certMlcm Q0_33_5 L_33_5 del_33_5 rm_33_5 v_33_5 dd_33_5_ok del_33_5_ok ζ
-  have hddm_33_5 := checkBlockDD_Q0_meta dd_33_5_ok
   have hdelm_33_5 := checkBlockDeltas_meta del_33_5_ok
   have hsp_33_5 := blockFormFull_split 29 certMlcm hdelm_33_5.1 Q0_33_5 del_33_5 v_33_5 hdelm_33_5.2 ζ
-  have hbas_33_5 := checkBasisRowsKron5_sound secOracle_33 secReps_33 M_orbs_33 youngOp_5 youngOp_5_isS5 tau_33_5 v_33_5 gen_33_5 y_33_5 rfl basis_33_5_ok
   have hdv_33_5 : blockDeltaInt del_33_5 v_33_5 ζ = 0 := rfl
   have hpsd_33_41 := blockFormFull_re_nonneg 73 1000 certMlcm Q0_33_41 L_33_41 del_33_41 rm_33_41 v_33_41 dd_33_41_ok del_33_41_ok ζ
-  have hddm_33_41 := checkBlockDD_Q0_meta dd_33_41_ok
   have hdelm_33_41 := checkBlockDeltas_meta del_33_41_ok
   have hsp_33_41 := blockFormFull_split 73 certMlcm hdelm_33_41.1 Q0_33_41 del_33_41 v_33_41 hdelm_33_41.2 ζ
-  have hbas_33_41 := checkBasisRowsKron_sound secOracle_33 secReps_33 M_orbs_33 youngOp_41 tau_33_41 v_33_41 gen_33_41 y_33_41 rfl basis_33_41_ok
   have hdv_33_41 := eval_delVec_33_41 ζ
-  have hq0 := eval_checkSectorQ0Kron (d0 := 29) (d1 := 73) (d2 := 0) (d3 := 0) (secLen := 1225)
-    orbOracle9 orbReps9 secOracle_33 secReps_33 M_orbs_33
-    youngOp_5 youngOp_41 youngOp_5 youngOp_5
-    youngOp_5_valid youngOp_41_valid youngOp_5_valid youngOp_5_valid
-    tau_33_5 tau_33_41 [] []
-    Q0_33_5 Q0_33_41 [] []
-    v_33_5 v_33_41 [] []
-    gen_33_5 gen_33_41 [] []
-    y_33_5 y_33_41 [] [] q0Vec_33A
-    hddm_33_5.1 hddm_33_5.2 hbas_33_5.1 hbas_33_5.2.1 hbas_33_5.2.2.1 hbas_33_5.2.2.2.1 hbas_33_5.2.2.2.2
-    hddm_33_41.1 hddm_33_41.2 hbas_33_41.1 hbas_33_41.2.1 hbas_33_41.2.2.1 hbas_33_41.2.2.2.1 hbas_33_41.2.2.2.2
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    q0Vec_33A_ok ζ
-  simp only [blockQ0_zero] at hq0
+  have h5_part := blockQ0_eq_sum_chunks 29 [c33_5_idxs] Q0_33_5 v_33_5 ζ part_33_5_ok
+  have h41_part := blockQ0_eq_sum_chunks 73 [c33_41a_idxs, c33_41b_idxs] Q0_33_41 v_33_41 ζ part_33_41_ok
+  have hsum := evalOrbVec_of_checkVecSumEq orbReps9 [c33_5_q0, c33_41a_q0, c33_41b_q0] q0Vec_33A sum_33A_ok ζ
+  have hq0 : evalOrbVec orbReps9 q0Vec_33A ζ = (24 : ℂ) * (blockQ0 29 Q0_33_5 v_33_5 ζ + blockQ0 73 Q0_33_41 v_33_41 ζ + 0 + 0) := by
+    rw [← hsum]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at h5_part h41_part ⊢
+    rw [c33_5_eval ζ, c33_41a_eval ζ, c33_41b_eval ζ, ← h5_part, ← h41_part]
+    ring
   have hgoal := combine_2_blocks_nonneg certMlcm certMlcm_pos hq0 hsp_33_5 hsp_33_41 hpsd_33_5 hpsd_33_41
   rw [hdv_33_5, ← hdv_33_41] at hgoal
   simpa only [zero_add, add_zero] using hgoal

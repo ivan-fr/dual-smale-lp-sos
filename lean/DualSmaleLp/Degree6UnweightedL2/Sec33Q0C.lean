@@ -1,6 +1,11 @@
+import DualSmaleLp.Degree6UnweightedL2.Q0Split
 import DualSmaleLp.Degree6UnweightedL2.Sec33Defs
 import DualSmaleLp.Degree6UnweightedL2.Sec33BasisB
 import DualSmaleLp.Degree6UnweightedL2.Sec33DeltasB
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311a
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311b
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311c
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311d
 
 open scoped BigOperators
 open Polynomial Complex
@@ -35,31 +40,23 @@ def q0Vec_33C : List ℤ := [
   -6675952595616, 844999148736, -1052161012800, -14229560662560, 45019818110304, -44179907953824, -3581220325824, -8833276522368, 23469180335136, 431059945248, -17267286715776, 201139650451584, -97344802868544, 53067938040000, -62831009306304,
   -74448595455984, 88340648713632, -89803898134272
 ]
-private lemma q0Vec_33C_ok : checkSectorQ0Kron orbOracle9 orbReps9 secOracle_33 secReps_33 1225 M_orbs_33 tau_33_311 Q0_33_311 gen_33_311 y_33_311 [] [] [] [] [] [] [] [] [] [] [] [] q0Vec_33C = true := by decide +kernel
+
+private lemma part_33_311_ok : checkRowPartition 59 [c33_311a_idxs, c33_311b_idxs, c33_311c_idxs, c33_311d_idxs] = true := by decide +kernel
+private lemma sum_33C_ok : checkVecSumEq [c33_311a_q0, c33_311b_q0, c33_311c_q0, c33_311d_q0] q0Vec_33C = true := by decide +kernel
 
 theorem sec33q0c_rhs_nonneg (ζ : Fin 5 → ℂ) :
     0 ≤ ((certMlcm : ℂ) * evalOrbVec orbReps9 q0Vec_33C ζ + (24 : ℂ) * (evalOrbVec orbReps9 delVec_33_311 ζ)).re := by
   have hpsd_33_311 := blockFormFull_re_nonneg 59 1000 certMlcm Q0_33_311 L_33_311 del_33_311 rm_33_311 v_33_311 dd_33_311_ok del_33_311_ok ζ
-  have hddm_33_311 := checkBlockDD_Q0_meta dd_33_311_ok
   have hdelm_33_311 := checkBlockDeltas_meta del_33_311_ok
   have hsp_33_311 := blockFormFull_split 59 certMlcm hdelm_33_311.1 Q0_33_311 del_33_311 v_33_311 hdelm_33_311.2 ζ
-  have hbas_33_311 := checkBasisRowsKron_sound secOracle_33 secReps_33 M_orbs_33 youngOp_311 tau_33_311 v_33_311 gen_33_311 y_33_311 rfl basis_33_311_ok
   have hdv_33_311 := eval_delVec_33_311 ζ
-  have hq0 := eval_checkSectorQ0Kron (d0 := 59) (d1 := 0) (d2 := 0) (d3 := 0) (secLen := 1225)
-    orbOracle9 orbReps9 secOracle_33 secReps_33 M_orbs_33
-    youngOp_311 youngOp_5 youngOp_5 youngOp_5
-    youngOp_311_valid youngOp_5_valid youngOp_5_valid youngOp_5_valid
-    tau_33_311 [] [] []
-    Q0_33_311 [] [] []
-    v_33_311 [] [] []
-    gen_33_311 [] [] []
-    y_33_311 [] [] [] q0Vec_33C
-    hddm_33_311.1 hddm_33_311.2 hbas_33_311.1 hbas_33_311.2.1 hbas_33_311.2.2.1 hbas_33_311.2.2.2.1 hbas_33_311.2.2.2.2
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    rfl (fun _ h => nomatch h) rfl rfl (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) (fun j => Fin.elim0 j)
-    q0Vec_33C_ok ζ
-  simp only [blockQ0_zero] at hq0
+  have h311_part := blockQ0_eq_sum_chunks 59 [c33_311a_idxs, c33_311b_idxs, c33_311c_idxs, c33_311d_idxs] Q0_33_311 v_33_311 ζ part_33_311_ok
+  have hsum := evalOrbVec_of_checkVecSumEq orbReps9 [c33_311a_q0, c33_311b_q0, c33_311c_q0, c33_311d_q0] q0Vec_33C sum_33C_ok ζ
+  have hq0 : evalOrbVec orbReps9 q0Vec_33C ζ = (24 : ℂ) * (blockQ0 59 Q0_33_311 v_33_311 ζ + 0 + 0 + 0) := by
+    rw [← hsum]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at h311_part ⊢
+    rw [c33_311a_eval ζ, c33_311b_eval ζ, c33_311c_eval ζ, c33_311d_eval ζ, ← h311_part]
+    ring
   have hgoal := combine_1_block_nonneg certMlcm certMlcm_pos hq0 hsp_33_311 hpsd_33_311
   rw [← hdv_33_311] at hgoal
   exact hgoal
