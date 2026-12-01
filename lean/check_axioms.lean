@@ -100,3 +100,20 @@ import DualSmaleLp
 #print axioms DualSmaleLp.F6Poly_nonneg_and_eq_zero_iff
 #print axioms DualSmaleLp.degree6_oneVar_L2_global
 #print axioms DualSmaleLp.degree6_oneVar_L2_global_polynomial
+
+-- 8. Unconditional Global Weighted-L^2 (F_7 ≥ 0) & Dual Smale for ALL Complex Septics (n = 7)
+#print axioms DualSmaleLp.sixty_mul_pow_five_mul_seven_quotient
+#print axioms DualSmaleLp.H7_exact_sos
+#print axioms DualSmaleLp.degree7_weighted_L2_global_poly
+#print axioms DualSmaleLp.degree7_weighted_L2_global
+#print axioms DualSmaleLp.degree7_dual_smale_global
+#print axioms DualSmaleLp.degree7_dual_smale_global_polynomial
+
+-- 9. Unconditional Global Unweighted L^4 Theorem for ALL Complex Sextics (n = 6)
+#print axioms DualSmaleLp.G6_exact_sos
+#print axioms DualSmaleLp.degree6_L4_global
+#print axioms DualSmaleLp.degree6_L4_global_polynomial
+
+-- 10. Unconditional Global Unweighted L^2 Theorem for ALL Complex Sextics (n = 6)
+#print axioms DualSmaleLp.degree6_unweighted_L2_global
+#print axioms DualSmaleLp.degree6_unweighted_L2_global_polynomial
