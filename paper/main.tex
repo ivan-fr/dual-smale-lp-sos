@@ -1,0 +1,1380 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,microtype,hyperref}
+\usepackage[margin=1in]{geometry}
+\sloppy
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+
+\title[The $L^p$ and Weighted-$L^p$ Dual Smale Mean Value Hierarchy]{%
+  The \texorpdfstring{$L^{\lowercase{p}}$}{Lp} and Weighted-\texorpdfstring{$L^{\lowercase{p}}$}{Lp} Dual Smale Mean Value Hierarchy:\\
+  Exact All-Degree Phase Transitions, Threshold Separation, and\\
+  Pure Algebraic Sum-of-Squares Proofs through Degree Seven}
+
+\author{Ivan Besevic}
+\address{ESIEE-IT, France}
+\email{ivan.besevic@edu.esiee-it.fr}
+\thanks{ORCID: \texttt{0009-0004-4124-1465}. All formally verified theorems in this paper are machine-checked in pure Lean~4.36.0 (Mathlib4) with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and strictly the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.}
+
+\date{December 1, 2026}
+
+\subjclass[2020]{Primary 30C10, 30C15; Secondary 14P10, 68V20}
+\keywords{Dual Smale mean value conjecture, critical points of polynomials,
+$L^p$ mean value functionals, sum-of-squares certificates, multisymmetric power sums,
+Lean~4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+For normalized complex polynomials $P(z) = z + a_2 z^2 + \dots + a_n z^n \in \C[z]$
+of degree $n \ge 2$ ($a_n \neq 0$), the Dual Smale Mean Value Conjecture
+(Dubinin--Sugawa 2009; Ng 2007) asserts that
+$\max_{P'(\zeta)=0} |n\,P(\zeta)/\zeta| \ge 1$, with equality if and only if
+$P(z) = P_{n,c}(z) := \frac{1-(1-cz)^n}{nc}$.
+In this paper we introduce the two-parameter unweighted and weighted $L^p$ Dual
+Smale Mean Value Functionals
+\[
+  \Phi_{n,p}(P) := \frac{1}{n-1}\sum_{\zeta \in \mathrm{roots}(P')}
+    \left|n\frac{P(\zeta)}{\zeta}\right|^p,
+  \qquad
+  \Phi^{(k)}_{n,p}(P) := \frac{\sum_{\zeta \in \mathrm{roots}(P')}
+    |\zeta|^{-2k}\left|n\frac{P(\zeta)}{\zeta}\right|^p}
+    {\sum_{\zeta \in \mathrm{roots}(P')} |\zeta|^{-2k}},
+\]
+for which any global bound $\Phi^{(k)}_{n,p}(P) \ge 1$ ($p > 0$, $k \in \R$)
+immediately implies the Dual Smale Mean Value Conjecture in degree $n$. At the
+denominator-clearing point $(p, k) = (2, n-2)$, the inequality
+$\Phi^{(n-2)}_{n,2}(P) \ge 1$ is equivalent to the Tischler--Tyson-type polynomial
+inequality $F_n(P) = \frac{1}{n^2} H_n(w) \ge 0$ recently introduced by Kayumov and
+Khammatova (2026), who proved $F_n \ge 0$ for $n \le 5$ and constructed a
+counterexample at $n = 9$.
+We establish five families of results, all formally verified in pure Lean~4.36.0:
+(i) exact all-degree ($n \ge 3$) second-order expansions yielding the local
+threshold $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$, the linear weighted shift
+$p_c(n,k) = \frac{n}{n-2} - 4k$, uniform multivariate open-ball strict local
+minimality for $p + 4k > \frac{n}{n-2}$, subcritical refutations, and unique
+radial curvature optimality of $k = 1$ for the Cauchy--Schwarz lower bound
+$\Psi_{n,k} \le \Phi_{n,4}$;
+(ii) rigorous local-vs.-global threshold separation at $n = 5$, where $P_{5,c}$ is
+an open-ball strict local minimum of $\Phi_{5,2}$ yet $w^* = (8, 2-i, 3, 2+i)$
+achieves $\Phi_{5,2}(P_*) = \frac{59407154573}{61152952320} < 1$, proving
+$\frac{5}{3} = p_{\mathrm{loc}}(5) < 2 < p_{\mathrm{glob}}(5) \le 4$;
+(iii) exact single-identity rational sum-of-squares (SOS) proofs of $F_n \ge 0$
+(and hence new pure-SOS proofs of the Dual Smale Conjecture with strict uniqueness)
+for $n = 3, 4, 5, 6, 7$, resolving both open degrees $n = 6$ and $n = 7$ of the
+Kayumov--Khammatova inequality (leaving $n = 8$ as the sole undecided degree):
+a zero-syzygy $36$-square single-index power-sum SOS at $n = 6$ (extending to all
+probability measures on $\C$), an explicit $3$-atom measure obstruction proving
+single-index power-sum SOS is impossible at $n = 7$, and a $311$-square rational
+SOS at $n = 7$ driven by one explicit $7$-term symmetric distinct-pair square and
+certified by pure kernel reflection (\texttt{rfl});
+(iv) unconditional global unweighted $L^4$ theorems for $n = 3, 4, 5$; and
+(v) exact equal-modulus $L^2$ theorems for $n = 3, 4, 5, 6, 7$ together with a
+$20$-square rational SOS proof of $\Phi_{6,2}(1,1,1,1,z) \ge 1$.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Let $\mathcal{P}_n$ denote the class of normalized complex polynomials of degree
+$n \ge 2$,
+\[
+  P(z) = z + a_2 z^2 + \dots + a_n z^n \in \C[z], \qquad a_n \neq 0,
+\]
+so that $P(0) = 0$ and $P'(0) = 1$. Since $P'(0) = 1$, every critical point
+$\zeta$ of $P$ (root of $P'$, counted with algebraic multiplicity) is nonzero.
+Writing the $m := n - 1$ inverse critical points as
+$w = (w_0, \dots, w_{n-2}) \in (\C \setminus \{0\})^{n-1}$ with $w_j = \zeta_j^{-1}$,
+the derivative factors as
+\[
+  P'(z) = \prod_{k=0}^{n-2} (1 - w_k z)
+        = \sum_{r=0}^{n-1} (-1)^r e_r(w)\, z^r,
+\]
+where $e_r(w) := \sum_{0 \le i_1 < \dots < i_r \le n-2} w_{i_1} \cdots w_{i_r}$
+is the $r$-th elementary symmetric polynomial (with $e_0(w) = 1$).
+Term-by-term integration with $P(0) = 0$ gives
+\[
+  P(z) = \sum_{r=0}^{n-1} \frac{(-1)^r}{r+1} e_r(w)\, z^{r+1},
+\]
+and the critical-point divided differences $Q_j(w) := P(\zeta_j)/\zeta_j$ take the
+scale-invariant symmetric form
+\begin{equation}\label{eq:Qj}
+  Q_j(w) = \sum_{r=0}^{n-1} \frac{(-1)^r}{r+1} e_r(w)\, w_j^{-r}
+         = \sum_{r=0}^{n-1} \frac{(-1)^r}{r+1} e_r(w / w_j),
+  \qquad j = 0, \dots, n-2.
+\end{equation}
+
+In 1981, Smale~\cite{Smale1981} posed his celebrated mean value conjecture on the
+minimum of $|P(\zeta)/\zeta|$ over critical points $\zeta$, inspiring a vast body
+of research in the analytic theory of polynomials and univalent functions
+(see e.g.\ Tischler~\cite{Tischler1989}, Rahman--Schmeisser~\cite{RahmanSchmeisser2002},
+Ng~\cite{Ng2003}, Tyson~\cite{Tyson2005}, and
+Conte--Fujikawa--Lakic~\cite{ConteFujikawaLakic2007}).
+In 2009, Dubinin--Sugawa~\cite{DubininSugawa2009}, and independently
+Ng~\cite{Ng2007}, formulated the \emph{Dual Smale Mean Value Conjecture}: for every
+$P \in \mathcal{P}_n$,
+\begin{equation}\label{eq:dual-smale}
+  \max_{P'(\zeta) = 0} \left|n\frac{P(\zeta)}{\zeta}\right| \ge 1,
+\end{equation}
+with equality if and only if all critical points coincide, i.e.\
+$P(z) = P_{n,c}(z) := \frac{1 - (1 - cz)^n}{nc}$ for some $c \in \C \setminus \{0\}$.
+In the literature, the general all-degree lower bound remains $O(1/n^2)$
+(Dubinin~\cite{Dubinin2019}, Jatar--Ng~\cite{JatarNg2026}), while the exact
+conjecture~\eqref{eq:dual-smale} has been proved for odd polynomials of arbitrary
+degree (Tang~\cite{Tang2025}), for degrees $n \le 6$ by
+Hinkkanen--Kayumov--Khammatova~\cite{HKK2019}, for degree $n = 7$ by
+Hinkkanen--Kayumov--Khammatova~\cite{HKK2025}, and for degrees $n = 8, 9, 10$ via
+pure Lean~4 branch-and-bound and Grace--Walsh--Szeg\H{o} collapse in our companion
+works~\cite{Besevic2026n8v2,Besevic2026n9v2,Besevic2026n10v2}.
+
+Inspired by Tischler~\cite{Tischler1989} and Tyson~\cite{Tyson2005},
+Kayumov and Khammatova~\cite{KK2026JMAA,KK2026PAMS} recently introduced the
+polynomial Tischler--Tyson-type functional
+\begin{equation}\label{eq:KK-Fn}
+  F_n(P) := \sum_{j=1}^{n-1}\left|\frac{P(\zeta_j)}{\zeta_j^{n-1}}\right|^2
+    - \frac{1}{n^2}\sum_{j=1}^{n-1}\frac{1}{|\zeta_j|^{2n-4}},
+\end{equation}
+which directly implies~\eqref{eq:dual-smale} whenever $F_n(P) \ge 0$. They proved
+$F_n(P) \ge 0$ when all critical points lie on a single ray~\cite{KK2026JMAA} (and
+subsequently extended the inequality to $k$-symmetric
+polynomials~\cite{KK2026kSym}), proved $F_n(P) \ge 0$ for all $P \in \mathcal{P}_n$
+of degree $n \le 5$~\cite{KK2026PAMS}, and constructed a counterexample at $n = 9$
+showing that $F_9(P) \ge 0$ fails in general~\cite{KK2026PAMS}. The intermediate
+degrees $n = 6, 7, 8$ remained open.
+
+\subsection{The \texorpdfstring{$L^p$}{Lp} and Weighted-\texorpdfstring{$L^p$}{Lp} Dual Smale Hierarchy}
+
+All existing proofs of~\eqref{eq:dual-smale} in degrees $n \ge 6$ rely on
+analytic case splits around a critical point of minimal modulus~\cite{HKK2019,HKK2025}
+or high-dimensional domain subdivision and interval arithmetic. The $L^\infty$
+maximum in~\eqref{eq:dual-smale} is non-smooth and resists direct algebraic
+certification. In this paper we embed~\eqref{eq:dual-smale} and the
+Kayumov--Khammatova functional~\eqref{eq:KK-Fn} into a smooth two-parameter family
+of $L^p$ and weighted-$L^p$ averages introduced here.
+
+\begin{definition}[$L^p$ and Weighted-$L^p$ Dual Smale Functionals]
+\label{def:functionals}
+For $n \ge 2$, $p \in \R$, and $k \in \R$, define for any $P \in \mathcal{P}_n$
+(counting roots of $P'$ with algebraic multiplicity)
+\[
+  \Phi_{n,p}(P) := \frac{1}{n-1}\sum_{\zeta \in \mathrm{roots}(P')}
+    \left|n\frac{P(\zeta)}{\zeta}\right|^p,
+  \qquad
+  \Phi^{(k)}_{n,p}(P) := \frac{\sum_{\zeta \in \mathrm{roots}(P')}
+    |\zeta|^{-2k}\left|n\frac{P(\zeta)}{\zeta}\right|^p}
+    {\sum_{\zeta \in \mathrm{roots}(P')} |\zeta|^{-2k}}.
+\]
+Equivalently, in inverse-critical-point coordinates $w \in (\C \setminus \{0\})^{n-1}$,
+\[
+  \Phi_{n,p}(w) = \frac{1}{n-1}\sum_{j=0}^{n-2} |n Q_j(w)|^p,
+  \qquad
+  \Phi^{(k)}_{n,p}(w) = \frac{\sum_{j=0}^{n-2} |w_j|^{2k}|n Q_j(w)|^p}
+    {\sum_{j=0}^{n-2} |w_j|^{2k}}.
+\]
+\end{definition}
+
+Clearly $\Phi^{(0)}_{n,p} = \Phi_{n,p}$, both functionals are invariant under
+nonzero complex scaling $w \mapsto c w$ ($c \in \C \setminus \{0\}$) and symmetric
+under $S_{n-1}$-permutations of $w$, and both satisfy
+$\Phi_{n,p}(P_{n,c}) = \Phi^{(k)}_{n,p}(P_{n,c}) = 1$ since
+$n Q_j(c, \dots, c) = 1$ for every $j$.
+Most importantly, because a weighted mean never exceeds the maximum of its entries,
+\emph{any} global lower bound $\Phi^{(k)}_{n,p}(P) \ge 1$ ($p > 0$, $k \in \R$)
+implies the Classical Dual Smale Conjecture~\eqref{eq:dual-smale} in one line
+(and strict equality characterization for $\Phi^{(k)}_{n,p}$ implies strict
+uniqueness of $P_{n,c}$ for~\eqref{eq:dual-smale}).
+
+A fundamental phenomenon uncovered by this paper is the distinction between the
+\emph{local} and \emph{global} unweighted $L^p$ thresholds:
+\begin{align*}
+  p_{\mathrm{loc}}(n) &:= \inf\bigl\{p > 0 : P_{n,1} \text{ is a local minimum of } \Phi_{n,p}\bigr\}, \\
+  p_{\mathrm{glob}}(n) &:= \inf\bigl\{p > 0 : \inf_{P \in \mathcal{P}_n} \Phi_{n,p}(P) = 1\bigr\}.
+\end{align*}
+We prove analytically for all $n \ge 3$ that $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$,
+and we prove formally at $n = 5$ that $p_{\mathrm{loc}}(5) < p_{\mathrm{glob}}(5)$
+strictly, with $p = 2$ lying inside the gap!
+
+\subsection{Summary of Main Contributions}
+
+The core results established in this paper and formally verified in Lean~4.36.0 are:
+
+\begin{itemize}
+  \item \textbf{Exact All-$(n,p,k)$ Local Phase Transitions (Section~\ref{sec:local}):}
+        For all $n \ge 3$ and $p, k \in \R$, the second variation of
+        $\Phi^{(k)}_{n,p}$ around $w = (1, \dots, 1)$ has exact radial threshold
+        $p_c(n,k) = \frac{n}{n-2} - 4k$ (Theorems~\ref{thm:master-np}
+        and~\ref{thm:master-npk}). For $p > 0$ and $p + 4k > \frac{n}{n-2}$,
+        $P_{n,c}$ is a \emph{uniform multivariate open-ball strict local minimum},
+        whereas for $0 < p < \frac{n}{n-2} - 4k$, explicit real perturbations violate
+        $\Phi^{(k)}_{n,p} \ge 1$.
+        For the Cauchy--Schwarz reduction $\Psi_{n,k} \le \Phi_{n,4}$
+        (Theorem~\ref{thm:psi-opt}), the weight $k = 1$ uniquely maximizes radial
+        curvature for every $n \ge 3$ and matches the exact second-order Hessian of
+        $\Phi_{n,4}$.
+  \item \textbf{Formal Local-vs.-Global Separation at $n = 5$ (Section~\ref{sec:sep}):}
+        At $(n,p) = (5,2)$, $P_{5,c}$ is an open-ball strict local minimum of
+        $\Phi_{5,2}$ ($p_{\mathrm{loc}}(5) = \frac{5}{3} < 2$), yet the explicit
+        Gaussian-integer tuple $w^* = (8, 2-i, 3, 2+i)$ achieves
+        $\Phi_{5,2}(P_*) = \frac{59407154573}{61152952320} < 1$, proving
+        $\frac{5}{3} = p_{\mathrm{loc}}(5) < 2 < p_{\mathrm{glob}}(5) \le 4$
+        (Theorem~\ref{thm:sep5}).
+  \item \textbf{Resolution of the Kayumov--Khammatova Inequality $F_n \ge 0$ for
+        $n = 6, 7$ and New Pure-SOS Proofs of Dual Smale for $n = 3, \dots, 7$
+        (Sections~\ref{sec:Hn36}--\ref{sec:deg7}):}
+        At the denominator-clearing weight $k = n - 2$ and $p = 2$, the inequality
+        $\Phi^{(n-2)}_{n,2}(w) \ge 1$ is identically equivalent to the
+        Kayumov--Khammatova Tischler--Tyson inequality~\eqref{eq:KK-Fn},
+        $H_n(w) := n^2 F_n(P) \ge 0$, a pure bihomogeneous degree-$(n-2, n-2)$
+        Hermitian polynomial inequality with \emph{zero denominators}
+        (Proposition~\ref{prop:denom-clear}).
+        We obtain unconditional, single-identity rational SOS proofs of $F_n \ge 0$
+        ---yielding new pure-SOS proofs of the Dual Smale Mean Value Conjecture
+        with strict uniqueness for $n \in \{3, 4, 5, 6, 7\}$ and settling both
+        open degrees $n = 6$ and $n = 7$ between the $n \le 5$ proof and $n = 9$
+        counterexample of~\cite{KK2026PAMS} (Theorems~\ref{thm:Hn345}, \ref{thm:H6},
+        and~\ref{thm:H7}):
+        \begin{itemize}
+          \item $n = 3, 4, 5$ (new pure-SOS proofs of~\cite{KK2026PAMS}): $1$-term
+                ($n=3$), $3$-term pure integer ($n=4$), and $8$-block $S_4$-isotypic
+                rational SOS ($n=5$);
+          \item $n = 6$ (new): a zero-syzygy $36$-square single-index multisymmetric
+                power-sum SOS, which simultaneously proves nonnegativity of the
+                measure extension $\mathcal{H}_6(\mu) \ge 0$ for \emph{all}
+                compactly supported Borel probability measures $\mu$ on $\C$
+                (Corollary~\ref{cor:H6-measure});
+          \item $n = 7$ (new): we prove that $\mathcal{H}_7(\mu_*) < 0$ for an
+                explicit $3$-atom probability measure $\mu_*$
+                (Proposition~\ref{prop:H7-obs}), establishing that no zero-syzygy
+                single-index power-sum SOS can exist for $H_7$ and revealing the
+                continuous-measure breakdown that precedes the discrete breakdown
+                at $n = 9$~\cite{KK2026PAMS}. Introducing a \emph{single} explicit
+                $7$-term integer symmetric distinct-pair square
+                $\sum_{j \neq l} |T_7(w_j,w_l;q)|^2$ encodes the discrete $m = 6$
+                atom constraint, evaluates negatively on $\mu_*$, and yields an
+                exact $311$-square zero-syzygy rational SOS verified purely by Lean
+                kernel reflection (\texttt{rfl}).
+        \end{itemize}
+  \item \textbf{Unconditional Global Unweighted $L^4$ Theorems for $n = 3, 4, 5$
+        (Section~\ref{sec:L4}):}
+        We prove $\Phi_{n,4}(P) \ge 1$ with strict uniqueness of $P_{n,c}$ for all
+        complex cubics, quartics, and quintics via exact rational SOS identities
+        (Theorems~\ref{thm:deg3-L4} and~\ref{thm:deg45-L4}).
+  \item \textbf{Equal-Modulus $L^2$ ($n = 3, \dots, 7$) and Degree-$6$ One-Variable
+        Slice (Section~\ref{sec:eqmod}):}
+        We establish $\Phi_{n,2}(P) \ge 1$ with strict uniqueness whenever all
+        critical points lie on a circle $|\zeta| = R > 0$ for $n = 3, 4, 5, 6, 7$
+        (Theorem~\ref{thm:eqmod}), and prove $\Phi_{6,2}(1,1,1,1,z) \ge 1$ globally
+        over $\C \setminus \{0\}$ via a $20$-square rational SOS
+        (Theorem~\ref{thm:deg6-onevar}).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of formally verified results in Lean~4.36.0 across degrees $n$.}
+\label{tab:overview}
+\begin{tabularx}{\textwidth}{@{}l*{5}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Deg.\ $n$ & Classical Dual Smale & Weighted-$L^2$ ($H_n$) & Unweighted $L^4$ & Equal-Mod.\ $L^2$ & Unweighted $L^2$ \\
+\midrule
+$n = 3$ & Proved (1-sq SOS) & Proved ($k=1$) & Proved (3-sq SOS) & Proved (exact id.) & Fails (proved) \\
+$n = 4$ & Proved (3-term $\Z$-SOS) & Proved ($k=2$) & Proved (11-cyc SOS) & Proved (exact id.) & Fails (critical) \\
+$n = 5$ & Proved ($S_4$ 8-blk SOS) & Proved ($k=3$) & Proved ($S_4$ 3-blk) & Proved (exact SOS) & Local min; global fails \\
+$n = 6$ & Proved (36-sq PS-SOS) & Proved ($k=4$) & Open-ball local min & Proved (21-sq SOS) & 1-var \& eq-mod proved \\
+$n = 7$ & Proved (311-sq pair+PS) & Proved ($k=5$) & Open-ball local min & Proved (36-sq SOS) & Open-ball local min \\
+All $n \ge 3$ & Local min ($p+4k > \frac{n}{n-2}$) & Open-ball local min & Open-ball local min & Tang.\ local min & $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Exact All-Degree Local Phase Transitions}
+\label{sec:local}
+
+By scale invariance, the extremal polynomial $P_{n,c}$ corresponds to the diagonal
+point $w = (1, \dots, 1) \in \C^{n-1}$. Quotients by complex scaling identify the
+tangent space at $(1, \dots, 1)$ with the centered subspace
+\[
+  \mathcal{T}_{n-1} := \Bigl\{\delta \in \C^{n-1} : \sum_{k=0}^{n-2} \delta_k = 0\Bigr\}.
+\]
+The first key mechanism behind the entire $L^p$ hierarchy is an exact all-degree
+combinatorial shift identity that eliminates $\delta_j^2$ from the second-order
+Taylor expansion of $n Q_j(1 + \varepsilon \delta)$.
+
+\begin{proposition}[All-$n$ Shift Identity and Exact $\delta_j^2$ Cancellation]
+\label{prop:shift}
+Let $n \ge 2$ and $\eta \in \C^{n-1}$. Then
+\begin{equation}\label{eq:shift-id}
+  n \sum_{m=0}^{n-1} \frac{(-1)^m}{m+1} e_m(1 + \eta)
+  = \sum_{r=0}^{n-1} \frac{(-1)^r}{\binom{n-1}{r}} e_r(\eta).
+\end{equation}
+Consequently, for every $n \ge 3$, every centered $\delta \in \mathcal{T}_{n-1}$,
+and every $j \in \{0, \dots, n-2\}$, there exists a function $R_j : \R \to \C$
+continuous at $0$ such that whenever $1 + \varepsilon \delta_j \neq 0$,
+\begin{equation}\label{eq:pert-exact}
+  n Q_j(1 + \varepsilon \delta)
+  = 1 + \varepsilon \delta_j
+    - \frac{\varepsilon^2}{(n-1)(n-2)} \sum_{k=0}^{n-2} \delta_k^2
+    + \varepsilon^3 R_j(\varepsilon).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Expanding $e_m(1 + \eta) = \sum_{r=0}^m \binom{n-1-r}{m-r} e_r(\eta)$ and swapping
+the order of summation over $0 \le r \le m \le n-1$, the coefficient of $e_r(\eta)$
+on the left-hand side of~\eqref{eq:shift-id} is
+\[
+  n \sum_{j=0}^{n-1-r} \frac{(-1)^{r+j}}{r+j+1} \binom{n-1-r}{j}
+  = (-1)^r n \int_0^1 t^r (1 - t)^{n-1-r}\,dt
+  = (-1)^r n \frac{r!\,(n-1-r)!}{n!}
+  = \frac{(-1)^r}{\binom{n-1}{r}}.
+\]
+For~\eqref{eq:pert-exact}, set $w_k(\varepsilon) = 1 + \varepsilon \delta_k$ and
+$\eta_k := \frac{w_k(\varepsilon)}{w_j(\varepsilon)} - 1
+= \frac{\varepsilon(\delta_k - \delta_j)}{1 + \varepsilon \delta_j}$.
+Using $\sum_k \delta_k = 0$ and $2 e_2(v) = (\sum v)^2 - \sum v^2$, we have
+$e_1(\delta - \delta_j) = -(n-1)\delta_j$ and
+\[
+  e_2(\delta - \delta_j)
+  = \frac{(n-1)^2 \delta_j^2 - \sum_k (\delta_k - \delta_j)^2}{2}
+  = \frac{(n-1)(n-2)\delta_j^2 - \sum_k \delta_k^2}{2}.
+\]
+Substituting into~\eqref{eq:shift-id} gives
+\begin{align*}
+  n Q_j(1 + \varepsilon\delta)
+  &= 1 - \frac{\varepsilon}{1+\varepsilon\delta_j}\frac{-(n-1)\delta_j}{n-1}
+     + \frac{\varepsilon^2}{(1+\varepsilon\delta_j)^2}
+       \frac{(n-1)(n-2)\delta_j^2 - \sum_k \delta_k^2}{(n-1)(n-2)}
+     + O(\varepsilon^3) \\
+  &= 1 + \varepsilon\delta_j(1 - \varepsilon\delta_j) + \varepsilon^2 \delta_j^2
+     - \frac{\varepsilon^2}{(n-1)(n-2)}\sum_{k=0}^{n-2} \delta_k^2
+     + O(\varepsilon^3),
+\end{align*}
+and the two $\varepsilon^2 \delta_j^2$ terms cancel identically.
+\end{proof}
+
+Note the geometric significance of~\eqref{eq:pert-exact}: because $\delta_j^2$
+cancels, the quadratic correction $B := -\frac{1}{(n-1)(n-2)}\sum_k \delta_k^2$ is
+\emph{independent of $j$}. Writing $\delta_k = x_k + i y_k$ ($x_k, y_k \in \R$) with
+$S_x := \sum_{k=0}^{n-2} x_k^2$ and $S_y := \sum_{k=0}^{n-2} y_k^2$, we have
+$\re(B) = -\frac{S_x - S_y}{(n-1)(n-2)}$, which is \emph{negative} for real (radial)
+perturbations ($S_y = 0$) and \emph{positive} for imaginary (tangential)
+perturbations ($S_x = 0$). This sign asymmetry drives the entire local phase
+transition.
+
+\begin{theorem}[Master All-$(n,p)$ Phase-Transition and Open-Ball Minimality Theorem]
+\label{thm:master-np}
+Let $n \ge 3$, $p \in \R$, and $\delta \in \mathcal{T}_{n-1}$ with
+$\delta_k = x_k + i y_k$. Then
+\begin{equation}\label{eq:master-np}
+  \lim_{\varepsilon \to 0,\; \varepsilon \neq 0}
+  \frac{\Phi_{n,p}(1 + \varepsilon\delta) - 1}{\varepsilon^2}
+  = \frac{p}{2(n-1)}\!\left(
+      \frac{(p-1)(n-2) - 2}{n-2} \sum_{k=0}^{n-2} x_k^2
+      + \frac{n}{n-2} \sum_{k=0}^{n-2} y_k^2
+    \right).
+\end{equation}
+Consequently, the exact local phase-transition threshold is
+$p_{\mathrm{loc}}(n) = \frac{n}{n-2} = 1 + \frac{2}{n-2}$:
+\begin{enumerate}
+  \item \emph{(Uniform Open-Ball Strict Local Minimality)}
+        For every $n \ge 3$ and every $p > \frac{n}{n-2}$, there exists $r > 0$
+        such that every nonzero $\delta \in \mathcal{T}_{n-1}$ with
+        $\max_k |\delta_k| < r$ satisfies $\Phi_{n,p}(1 + \delta) > 1$.
+  \item \emph{(Subcritical Global Refutation)}
+        For every $n \ge 3$ and every $0 < p < \frac{n}{n-2}$, there exists a
+        normalized polynomial $P \in \mathcal{P}_n$ with $\Phi_{n,p}(P) < 1$.
+  \item \emph{(Special Exponents and Equal-Modulus Tangency)}
+        For all $n \ge 3$, $\Phi_{n,1}$ fails globally; $\Phi_{3,2}$ fails globally;
+        $\Phi_{n,2}$ has an open-ball strict local minimum at $P_{n,c}$ for all
+        $n \ge 5$; $\Phi_{n,4}$ has an open-ball strict local minimum at $P_{n,c}$
+        for all $n \ge 3$; and along every nonzero tangential direction ($x_k = 0$),
+        $P_{n,c}$ is a strict directional local minimum of $\Phi_{n,p}$ for all
+        $n \ge 3$ and all $p > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+From~\eqref{eq:pert-exact},
+$|n Q_j(1+\varepsilon\delta)|^2 = 1 + 2 x_j \varepsilon
++ (x_j^2 + y_j^2 + 2\re B)\varepsilon^2 + O(\varepsilon^3)$.
+Raising to the power $p/2$ via the binomial expansion $(1+u)^{p/2} = 1 + \frac{p}{2}u
++ \frac{p(p-2)}{8}u^2 + O(u^3)$ and averaging over $j = 0, \dots, n-2$ (using
+$\sum_j x_j = 0$) gives
+\[
+  \frac{\Phi_{n,p}(1+\varepsilon\delta)-1}{\varepsilon^2}
+  \longrightarrow \frac{p}{2(n-1)}\!\left(
+    (p - 1) S_x + S_y - \frac{2(S_x - S_y)}{n-2}
+  \right),
+\]
+which simplifies directly to~\eqref{eq:master-np}.
+For the supercritical open-ball statement~(1), directional positivity alone does
+not preclude non-uniformity of the cubic remainder across the unit sphere; in the
+formal proof (\texttt{phase\_transition\_supercritical\_ball}), we derive explicit
+uniform bounds on the degree-$3$ and higher terms of $n Q_j(1 + \delta)$ and on the
+Taylor remainder of $(1 + u)^{p/2}$ in terms of $\|\delta\|_\infty$ and
+$\sum_k |\delta_k|^2$, showing that the positive definite quadratic form dominates
+the $O(\|\delta\|_\infty \sum_k |\delta_k|^2)$ remainder uniformly on the ball
+$\max_k |\delta_k| < r$.
+For~(2), taking the centered real vector $\delta = (1, -1, 0, \dots, 0)$ yields a
+strictly negative limit in~\eqref{eq:master-np}, hence $\Phi_{n,p}(1+\varepsilon\delta) < 1$
+for sufficiently small $\varepsilon > 0$.
+\end{proof}
+
+Introducing polynomial weights $|w_j|^{2k}$ produces a remarkably clean linear
+shift of the local threshold by $-4k$, while leaving the tangential curvature
+unchanged.
+
+\begin{theorem}[All-$(n,p,k)$ Weighted Phase-Transition Theorem]
+\label{thm:master-npk}
+Let $n \ge 3$, $p, k \in \R$, and $\delta \in \mathcal{T}_{n-1}$ with
+$\delta_k = x_k + i y_k$. Then
+\begin{equation}\label{eq:master-npk}
+  \lim_{\varepsilon \to 0,\; \varepsilon \neq 0}
+  \frac{\Phi^{(k)}_{n,p}(1 + \varepsilon\delta) - 1}{\varepsilon^2}
+  = \frac{p}{2(n-1)}\!\left(
+      \frac{(p + 4k - 1)(n-2) - 2}{n-2} \sum_{j=0}^{n-2} x_j^2
+      + \frac{n}{n-2} \sum_{j=0}^{n-2} y_j^2
+    \right).
+\end{equation}
+Thus the local threshold shifts linearly to
+$p_c(n,k) = \frac{n}{n-2} - 4k$. Whenever $p > 0$ and $p + 4k > \frac{n}{n-2}$,
+$P_{n,c}$ is a uniform open-ball strict local minimum of $\Phi^{(k)}_{n,p}$;
+whenever $p > 0$ and $p + 4k < \frac{n}{n-2}$, there exists $P \in \mathcal{P}_n$
+with $\Phi^{(k)}_{n,p}(P) < 1$. In particular, at the denominator-clearing exponent
+$k = n - 2$ and $p = 2$, $P_{n,c}$ is an open-ball strict local minimum of
+$\Phi^{(n-2)}_{n,2}$ for every $n \ge 3$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For each $j$, $|1 + \varepsilon\delta_j|^{2k} = 1 + 2k x_j \varepsilon
++ k\bigl((2k-1)x_j^2 + y_j^2\bigr)\varepsilon^2 + O(\varepsilon^3)$.
+When taking the ratio $\Phi^{(k)}_{n,p}(1+\varepsilon\delta) - 1
+= \frac{\sum_j |1+\varepsilon\delta_j|^{2k}(|n Q_j|^p - 1)}{\sum_j |1+\varepsilon\delta_j|^{2k}}$,
+the linear term $2k x_j \varepsilon$ in the weight multiplies the linear term
+$p x_j \varepsilon$ in $|n Q_j|^p - 1$, contributing an extra $+2kp x_j^2 \varepsilon^2$
+to the numerator (i.e.\ $+4k$ inside the coefficient of $\frac{p}{2} x_j^2$) while
+producing zero cross-term in $y_j^2$. Uniform remainder control again upgrades this
+to open-ball strict local minimality.
+\end{proof}
+
+To attack the unweighted $L^4$ functional $\Phi_{n,4}$ algebraically, it is natural
+to lower-bound it by a weighted $L^2$ quantity via Cauchy--Schwarz. For any
+$k \in \R$, define
+\begin{equation}\label{eq:psi-def}
+  \Psi_{n,k}(w) := \frac{\Bigl(\sum_{j=0}^{n-2} |w_j|^{2k}\,|n Q_j(w)|^2\Bigr)^2}
+    {(n-1)\sum_{j=0}^{n-2} |w_j|^{4k}}.
+\end{equation}
+By the Cauchy--Schwarz inequality,
+$\bigl(\sum_j |w_j|^{2k}|n Q_j|^2\bigr)^2 \le \bigl(\sum_j |w_j|^{4k}\bigr)
+\bigl(\sum_j |n Q_j|^4\bigr)$, so $\Psi_{n,k}(w) \le \Phi_{n,4}(w)$ for all
+$n \ge 2$ and $k \in \R$. The next theorem reveals that $k = 1$ is the unique
+curvature-optimal choice across every degree $n \ge 3$.
+
+\begin{theorem}[Optimal Cauchy--Schwarz Curvature Reduction $\Psi_{n,k} \le \Phi_{n,4}$]
+\label{thm:psi-opt}
+For every $n \ge 3$, every $k \in \R$, and every $\delta \in \mathcal{T}_{n-1}$
+($\delta_j = x_j + i y_j$),
+\begin{equation}\label{eq:master-psi}
+  \lim_{\varepsilon \to 0,\; \varepsilon \neq 0}
+  \frac{\Psi_{n,k}(1 + \varepsilon\delta) - 1}{\varepsilon^2}
+  = \frac{2}{n-1}\!\left(
+      \frac{\bigl(3 - 2(k-1)^2\bigr)(n-2) - 2}{n-2} \sum_{j=0}^{n-2} x_j^2
+      + \frac{n}{n-2} \sum_{j=0}^{n-2} y_j^2
+    \right).
+\end{equation}
+Consequently, for every $n \ge 3$, the radial curvature is uniquely maximized at
+$k = 1$, where~\eqref{eq:master-psi} coincides identically with the exact
+second-order Hessian~\eqref{eq:master-np} of $\Phi_{n,4}$:
+\[
+  \frac{2}{n-1}\!\left(\frac{3n - 8}{n - 2}\sum_{j=0}^{n-2} x_j^2
+    + \frac{n}{n - 2}\sum_{j=0}^{n-2} y_j^2\right) > 0.
+\]
+\end{theorem}
+
+This exact Hessian matching explains why $k = 1$ (weighting by $|w_j|^2$) is the
+canonical bridge for proving unconditional global $L^4$ inequalities in
+Section~\ref{sec:L4}.
+
+% ============================================================================
+\section{Local-vs.-Global Threshold Separation in Degree Five}
+\label{sec:sep}
+
+By Theorem~\ref{thm:master-np}, $p_{\mathrm{loc}}(5) = \frac{5}{3} < 2$, so the
+extremal quintic $P_{5,c}$ is a strict open-ball local minimum of the unweighted
+$L^2$ functional $\Phi_{5,2}$. One might naively expect local minimality at
+$P_{n,c}$ to imply global minimality. The following formally verified theorem
+refutes this expectation in degree $n = 5$ with an explicit rational witness.
+
+\begin{theorem}[Strict Local-vs.-Global Separation at $n = 5, p = 2$]
+\label{thm:sep5}
+Let $w^* = (8,\; 2 - i,\; 3,\; 2 + i) \in (\C \setminus \{0\})^4$, corresponding to
+the real-coefficient normalized quintic
+\[
+  P_*(z) = z - \frac{15}{2} z^2 + \frac{73}{3} z^3 - \frac{151}{4} z^4 + 24 z^5
+  \in \mathcal{P}_5,
+  \qquad
+  P_*'(z) = (1 - 8z)(1 - 3z)(1 - 4z + 5z^2).
+\]
+Then:
+\begin{enumerate}
+  \item The scaled divided differences at the four critical points
+        $\zeta_j = (w^*_j)^{-1}$ are
+        \[
+          5 Q_0(w^*) = \frac{11515}{6144}, \qquad
+          5 Q_{1,3}(w^*) = \frac{59}{250} \mp \frac{53}{1500}\,i, \qquad
+          5 Q_2(w^*) = \frac{55}{108}.
+        \]
+  \item The exact unweighted $L^2$ functional value is
+        \[
+          \Phi_{5,2}(P_*) = \frac{59407154573}{61152952320}
+          \approx 0.9714519 < 1.
+        \]
+  \item Simultaneously, there exists $r > 0$ such that every nonzero centered
+        perturbation $\delta \in \mathcal{T}_4$ with $\max_k |\delta_k| < r$
+        satisfies $\Phi_{5,2}(1 + \delta) > 1$.
+\end{enumerate}
+Combining this with the global $L^4$ bound $\Phi_{5,4} \ge 1$
+(Theorem~\ref{thm:deg45-L4}), we obtain the strict threshold separation
+\[
+  p_{\mathrm{loc}}(5) = \frac{5}{3} < 2 < p_{\mathrm{glob}}(5) \le 4.
+\]
+\end{theorem}
+
+\begin{remark}[Numerical Landscape of $p_{\mathrm{loc}}(n)$ vs.\ $p_{\mathrm{glob}}(n)$]
+In degree $n = 5$, numerical optimization indicates that $\inf_{P \in \mathcal{P}_5} \Phi_{5,2}(P) \approx 0.9510$ (attained near an asymmetric real-pair plus conjugate-pair configuration similar to $w^*$), and that the global threshold crosses $p = 2$ between $n = 5$ and $n = 6$.
+Table~\ref{tab:thresholds} contrasts the exact proved local threshold
+$p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ against numerical estimates of
+$p_{\mathrm{glob}}(n)$ and our rigorous bounds.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Local threshold $p_{\mathrm{loc}}(n)$ (exact, proved) vs.\ global unweighted threshold $p_{\mathrm{glob}}(n)$ (numerical estimates and proved bounds).}
+\label{tab:thresholds}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Degree $n$ & Exact $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ & Numerical $p_{\mathrm{glob}}(n)$ & Formally Verified Bounds \\
+\midrule
+$n = 3$ & $3$ & $\approx 3.000$ & $3 \le p_{\mathrm{glob}}(3) \le 4$ ($L^2$ fails, $L^4$ proved) \\
+$n = 4$ & $2$ & $\approx 2.31\phantom{0}$ & $2 \le p_{\mathrm{glob}}(4) \le 4$ ($L^4$ proved) \\
+$n = 5$ & $5/3 \approx 1.667$ & $\approx 2.106$ & $5/3 < 2 < p_{\mathrm{glob}}(5) \le 4$ (strict separation!) \\
+$n = 6$ & $3/2 = 1.500$ & $\approx 1.975$ & $3/2 \le p_{\mathrm{glob}}(6)$ ($L^2$ proved on eq-mod \& 1-var slice) \\
+$n = 7$ & $7/5 = 1.400$ & $\approx 1.904$ & $7/5 \le p_{\mathrm{glob}}(7)$ ($L^2$ proved on eq-mod) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Denominator-Cleared Weighted-\texorpdfstring{$L^2$}{L2} Polynomials \texorpdfstring{$H_n$}{Hn} and Pure Algebraic SOS Proofs for \texorpdfstring{$n = 3, 4, 5, 6$}{n = 3, 4, 5, 6}}
+\label{sec:Hn36}
+
+While unweighted $\Phi_{n,2}$ fails globally at $n = 3, 4, 5$, Theorem~\ref{thm:master-npk}
+shows that weighting by $|w_j|^{2k}$ dramatically stabilizes the functional.
+Moreover, choosing the exact exponent $k = n - 2$ eliminates every division from
+$Q_j(w)$ simultaneously.
+
+\begin{proposition}[All-$n$ Denominator-Clearing Polynomial Identity]
+\label{prop:denom-clear}
+For every $n \ge 2$, every $w \in \C^{n-1}$, and every $j \in \{0, \dots, n-2\}$ with
+$w_j \neq 0$,
+\begin{equation}\label{eq:denom-clear}
+  w_j^{n-2}\bigl(n Q_j(w)\bigr)
+  = \sum_{m=0}^{n-2} \frac{(-1)^m n}{m+1}\, e_m(w)\, w_j^{n-2-m}
+    + (-1)^{n-1} \prod_{i \neq j} w_i
+  =: \widetilde{P}_n(w; j).
+\end{equation}
+Each $\widetilde{P}_n(w; j)$ is a pure homogeneous polynomial of degree $n - 2$ in
+$w \in \C^{n-1}$ with zero denominators. Consequently, for all
+$w \in (\C \setminus \{0\})^{n-1}$,
+\[
+  \Phi^{(n-2)}_{n,2}(w) \ge 1
+  \iff
+  H_n(w) := \sum_{j=0}^{n-2} \bigl|\widetilde{P}_n(w; j)\bigr|^2
+          - \sum_{j=0}^{n-2} |w_j|^{2(n-2)} \ge 0.
+\]
+In particular, any global nonnegativity proof $H_n(w) \ge 0$ on $\C^{n-1}$
+immediately implies the Classical Dual Smale Conjecture~\eqref{eq:dual-smale} in
+degree $n$.
+\end{proposition}
+
+\begin{proof}
+In~\eqref{eq:Qj}, multiplying $n Q_j(w) = \sum_{m=0}^{n-1} \frac{(-1)^m n}{m+1} e_m(w) w_j^{-m}$
+by $w_j^{n-2}$ clears $w_j^{-m}$ for $0 \le m \le n-2$, while for $m = n-1$ we have
+$\frac{n}{n}\, e_{n-1}(w)\, w_j^{n-2-(n-1)} = \frac{\prod_i w_i}{w_j} = \prod_{i \neq j} w_i$.
+Multiplying $\Phi^{(n-2)}_{n,2}(w) - 1$ by the positive denominator
+$\sum_j |w_j|^{2(n-2)}$ gives $H_n(w)$.
+\end{proof}
+
+Note that in critical-point coordinates $\zeta_j = w_j^{-1}$,
+\[
+  \frac{1}{n^2}\,H_n(w)
+  = \sum_{j=0}^{n-2} \left|\frac{P(\zeta_j)}{\zeta_j^{n-1}}\right|^2
+    - \frac{1}{n^2}\sum_{j=0}^{n-2}\frac{1}{|\zeta_j|^{2n-4}}
+  = F_n(P)
+\]
+coincides identically with the Tischler--Tyson-type functional~\eqref{eq:KK-Fn}
+introduced by Kayumov and Khammatova~\cite{KK2026JMAA,KK2026PAMS}, who proved
+$F_n(P) \ge 0$ for $n \le 5$ and constructed a counterexample at $n = 9$.
+Furthermore, on $w \in \C^{n-1}$ with $w_j \neq 0$, substituting the vanishing identity
+$\prod_k (1 - w_k / w_j) = 0$ into~\eqref{eq:denom-clear} removes the highest
+elementary symmetric polynomial $e_{n-1}(w)$ in favor of a pure polynomial in
+$w_j$ and $e_1(w), \dots, e_{n-2}(w)$, which is especially convenient for
+multisymmetric power-sum representations at $n = 6, 7$.
+
+\subsection{New Pure-SOS Proofs for Degrees \texorpdfstring{$n = 3, 4, 5$}{n = 3, 4, 5}}
+
+Clearing rational denominators of $\widetilde{P}_n(w; j)$ by a scalar constant
+$C_n \in \N_{>0}$ defines the integer-coefficient polynomial
+$P_n(w; j) := C_n \widetilde{P}_n(w; j)$ and the integer-scaled excess
+$H_n^{\mathrm{int}}(w) := C_n^2 H_n(w) = C_n^2 n^2 F_n(P)
+= \sum_j |P_n(w;j)|^2 - C_n^2 \sum_j |w_j|^{2(n-2)}$.
+
+\begin{theorem}[Pure-Polynomial SOS Proofs of $F_n \ge 0$ and Dual Smale for $n = 3, 4, 5$]
+\label{thm:Hn345}
+For every $n \in \{3, 4, 5\}$, the bihomogeneous degree-$(n-2, n-2)$ polynomial
+$H_n^{\mathrm{int}}(w) = C_n^2 n^2 F_n(P)$ is an exact sum of Hermitian squares
+with zero multipliers, providing machine-checked single-identity proofs of the
+$n \le 5$ Kayumov--Khammatova theorem~\cite{KK2026PAMS} and of the Dual Smale Mean
+Value Conjecture in degree $n$ with strict uniqueness of $P_{n,c}$:
+\begin{enumerate}
+  \item \emph{Degree $n = 3$ ($C_3 = 2$, $P_3(a,b) = 3a - b$):}
+        \[
+          |3a - b|^2 + |3b - a|^2 - 4(|a|^2 + |b|^2) = 6|a - b|^2.
+        \]
+  \item \emph{Degree $n = 4$ ($C_4 = 3$, $P_4(a,b,c) = 6a^2 - 2a(b+c) + bc$):}
+        \begin{align*}
+          \sum_{\mathrm{cyc}} |P_4(a,b,c)|^2 - 9\sum_{\mathrm{cyc}} |a|^4
+          &= 6\bigl|a^2 + b^2 + c^2 - ab - bc - ca\bigr|^2 \\
+          &\quad + 2\sum_{\mathrm{cyc}} \bigl|2a^2 - b^2 - c^2 - a(b+c) + 2bc\bigr|^2 \\
+          &\quad + \frac{9}{2}\sum_{\mathrm{cyc}} \bigl(|a|^2 - |b|^2\bigr)^2.
+        \end{align*}
+  \item \emph{Degree $n = 5$ ($C_5 = 12$,
+        $P_5(a,b,c,d) = 30a^3 - 10a^2(b+c+d) + 5a(bc+bd+cd) - 3bcd$):}
+        $H_5^{\mathrm{int}}(a,b,c,d)$ admits an exact $S_4$-isotypic rational SOS
+        decomposition across $8$ strictly positive definite blocks (bidegrees
+        $(3,0)$ and $(2,1)$ across the $S_4$ irreducibles
+        $\mathrm{triv}, V_2, V_3, V_{3'}$) with explicit uniqueness floor
+        \[
+          \frac{105821}{184898}\bigl(|a|^2 + |b|^2 + |c|^2 + |d|^2\bigr)^2
+          \Bigl(|a+b-c-d|^2 + |a+c-b-d|^2 + |a+d-b-c|^2\Bigr),
+        \]
+        whose vanishing for nonzero $(a,b,c,d)$ forces $a = b = c = d$ immediately.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Zero-Syzygy \texorpdfstring{$36$}{36}-Square Multisymmetric Power-Sum SOS for Degree \texorpdfstring{$n = 6$}{n = 6}}
+
+For $n = 6$ ($m = 5$), the cleared degree-$4$ numerator with $C_6 = 10$ is
+\begin{equation}\label{eq:P6}
+  P_6(w; j) := 10\,w_j^4 \bigl(6 Q_j(w)\bigr)
+  = 50 w_j^4 - 20 e_1 w_j^3 + 10 e_2 w_j^2 - 5 e_3 w_j + 2 e_4,
+\end{equation}
+and the excess is
+$H_6^{\mathrm{int}}(w) = \sum_{j=0}^4 |P_6(w; j)|^2 - 100 \sum_{j=0}^4 |w_j|^8$.
+Working directly in the $24$ multisymmetric power sums
+\[
+  p_{a,b}(w) := \sum_{k=0}^4 w_k^a \bar{w}_k^b, \qquad 0 \le a, b \le 4,\; (a,b) \neq (0,0),
+\]
+Newton's identities express $e_1, \dots, e_4$ purely as polynomials in
+$p_{1,0}, p_{2,0}, p_{3,0}, p_{4,0}$. Because $H_6^{\mathrm{int}}(w)$ is invariant
+under $U(1)$ phase rotation $w \mapsto e^{i\theta} w$ and $S_5$ permutation, any
+single-index sum of squares $\sum_{j=0}^4 |F(w_j, \bar{w}_j; p(w))|^2$ splits into
+three $U(1)$-graded sectors of bidegrees $(4,0)$, $(3,1)$, and $(2,2)$ (conjugate
+sectors $(0,4)$ and $(1,3)$ are identical by conjugation symmetry).
+
+\begin{theorem}[Unconditional $36$-Square Rational SOS and Classical Dual Smale in Degree $6$]
+\label{thm:H6}
+For every $w \in \C^5$, the exact formal multisymmetric power-sum identity
+\[
+  \sum_{j=0}^4 |P_6(w; j)|^2 - 100 \sum_{j=0}^4 |w_j|^8
+  = \mathcal{R}_6(w)
+    + \frac{1}{1250}\sum_{j=0}^4 \bigl|(5 w_j - p_{1,0})\,\bar{w}_j\, p_{1,1}\bigr|^2
+\]
+holds in the polynomial ring $\Q[p_{a,b}]$ with zero $m = 5$ syzygies, where
+$\mathcal{R}_6(w) \ge 0$ is an explicit sum of $35$ positive rational single-index
+squares ($5$ in sector $(4,0)$, $13$ in sector $(3,1)$, and $17$ in sector $(2,2)$),
+for a total of $36$ squares.
+Consequently, for every normalized sextic $P \in \mathcal{P}_6$:
+\begin{enumerate}
+  \item $\sum_{\zeta \in \mathrm{roots}(P')} |\zeta|^{-8} \le
+         \sum_{\zeta \in \mathrm{roots}(P')} |\zeta|^{-8} |6\,P(\zeta)/\zeta|^2$,
+        i.e.\ $\Phi^{(4)}_{6,2}(P) \ge 1$;
+  \item $\max_{P'(\zeta)=0} |P(\zeta)/\zeta| \ge \frac{1}{6}$ (Classical Dual Smale
+        Conjecture in degree $6$);
+  \item equality holds in~(1) or~(2) if and only if $P = P_{6,c}$ for some
+        $c \in \C \setminus \{0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Uniqueness step]
+If $H_6^{\mathrm{int}}(w) = 0$ and not all $w_j$ vanish, then $p_{1,1} = \sum_k |w_k|^2 > 0$.
+The $36$th square forces $(5 w_j - p_{1,0})\bar{w}_j = 0$ for every $j \in \{0,\dots,4\}$.
+Thus each nonzero $w_j$ equals $p_{1,0}/5$; if $r \in \{1, \dots, 5\}$ entries are
+nonzero, summing gives $p_{1,0} = r(p_{1,0}/5)$, forcing $r = 5$ (since $p_{1,0} = 0$
+would force every $w_j = 0$), hence $w_0 = w_1 = w_2 = w_3 = w_4$.
+\end{proof}
+
+Because Theorem~\ref{thm:H6} uses \emph{zero} polynomial syzygies among the $p_{a,b}$
+and only single-index sums, it yields an unexpected bonus: setting
+$q_{a,b}(\mu) := \int_\C z^a \bar{z}^b\,d\mu(z)$ for any compactly supported Borel
+probability measure $\mu$ on $\C$ and substituting $p_{a,b} = 5 q_{a,b}(\mu)$, every
+single-index square becomes $5 \int_\C |F(z, \bar{z}; 5 q(\mu))|^2\,d\mu(z) \ge 0$.
+
+\begin{corollary}[Measure-Theoretic Positivity of $\mathcal{H}_6$]
+\label{cor:H6-measure}
+Let $\mu$ be any compactly supported Borel probability measure on $\C$, let
+$q_{a,0} = \int_\C z^a\,d\mu(z)$, and define $e_1, \dots, e_4$ from $p_{a,0} = 5 q_{a,0}$
+by Newton's identities. Then
+\[
+  \mathcal{H}_6(\mu) := \int_\C \bigl|50 z^4 - 20 e_1 z^3 + 10 e_2 z^2 - 5 e_3 z + 2 e_4\bigr|^2\,d\mu(z)
+  - 100 \int_\C |z|^8\,d\mu(z) \ge 0.
+\]
+\end{corollary}
+
+% ============================================================================
+\section{The Measure Obstruction at Degree Seven and the Distinct-Pair SOS Breakthrough}
+\label{sec:deg7}
+
+For degree $n = 7$ ($m = 6$), clearing denominators with $C_7 = 60$ gives the
+homogeneous degree-$5$ numerator
+\begin{equation}\label{eq:P7}
+  P_7(w; j) := 60\,w_j^5\bigl(7 Q_j(w)\bigr)
+  = 360 w_j^5 - 150 e_1 w_j^4 + 80 e_2 w_j^3 - 45 e_3 w_j^2 + 24 e_4 w_j - 10 e_5,
+\end{equation}
+and the bidegree-$(5,5)$ excess polynomial
+\[
+  H_7^{\mathrm{int}}(w) := \sum_{j=0}^5 |P_7(w; j)|^2 - 3600 \sum_{j=0}^5 |w_j|^{10}.
+\]
+Define the normalized multisymmetric power sums
+\[
+  q_{a,b}(w) := \frac{1}{6}\sum_{k=0}^5 w_k^a \bar{w}_k^b, \qquad 0 \le a, b \le 5,
+\]
+so that $q_{0,0} = 1$, and Newton's identities express $e_1, \dots, e_5$ as
+polynomials in $q_{1,0}, \dots, q_{5,0}$:
+\begin{align*}
+  e_1 &= 6 q_{1,0}, \qquad
+  e_2 = 18 q_{1,0}^2 - 3 q_{2,0}, \qquad
+  e_3 = 36 q_{1,0}^3 - 18 q_{1,0} q_{2,0} + 2 q_{3,0}, \\
+  e_4 &= 54 q_{1,0}^4 - 54 q_{1,0}^2 q_{2,0} + \tfrac{9}{2} q_{2,0}^2 + 12 q_{1,0} q_{3,0} - \tfrac{3}{2} q_{4,0}, \\
+  e_5 &= \tfrac{324}{5} q_{1,0}^5 - 108 q_{1,0}^3 q_{2,0} + 27 q_{1,0} q_{2,0}^2
+       + 36 q_{1,0}^2 q_{3,0} - 6 q_{2,0} q_{3,0} - 9 q_{1,0} q_{4,0} + \tfrac{6}{5} q_{5,0}.
+\end{align*}
+For any compactly supported Borel probability measure $\mu$ on $\C$, substituting
+$q_{a,b}(\mu) := \int_\C z^a \bar{z}^b\,d\mu(z)$ into these Newton formulas defines
+the continuous measure extension
+\[
+  \mathcal{H}_7(\mu) := \int_\C \bigl|P_7(z; q(\mu))\bigr|^2\,d\mu(z)
+    - 3600 \int_\C |z|^{10}\,d\mu(z).
+\]
+
+\subsection{Impossibility of Zero-Syzygy Single-Index SOS at \texorpdfstring{$n = 7$}{n = 7}}
+
+In sharp contrast to Corollary~\ref{cor:H6-measure}, the single-index zero-syzygy
+approach that solved $n = 6$ hits a fundamental mathematical barrier at $n = 7$.
+
+\begin{proposition}[Continuous-Measure Obstruction at $n = 7$]
+\label{prop:H7-obs}
+No formal identity of the form
+\[
+  \frac{1}{6} H_7^{\mathrm{int}}(w)
+  = \sum_{r=1}^{M} c_r \left(\frac{1}{6}\sum_{j=0}^5
+      \bigl|F_r\bigl(w_j, \bar{w}_j; \{q_{a,b}(w)\}\bigr)\bigr|^2\right)
+  \qquad (c_r > 0)
+\]
+can hold identically in the polynomial ring $\C[q_{a,b}]$ without $m = 6$ syzygies.
+\end{proposition}
+
+\begin{proof}
+Suppose such a formal identity held in $\C[q_{a,b}]$. Expanding each single-index
+square replaces every inner average $\frac{1}{6}\sum_{j=0}^5 w_j^a \bar{w}_j^b$ by
+the indeterminate $q_{a,b}$. Evaluating the resulting polynomial identity at
+$q_{a,b} = q_{a,b}(\mu)$ for any compactly supported Borel probability measure $\mu$
+on $\C$ yields
+\[
+  \mathcal{H}_7(\mu) = \sum_{r=1}^M c_r \int_\C \bigl|F_r(z, \bar{z}; q(\mu))\bigr|^2\,d\mu(z) \ge 0.
+\]
+However, for the explicit $3$-atom probability measure
+\begin{equation}\label{eq:mu-star}
+  \mu_* := 0.9682\,\delta_{1} + 0.0159\,\delta_{0.6 + 0.928i}
+         + 0.0159\,\delta_{0.6 - 0.928i},
+\end{equation}
+direct rational evaluation gives
+\[
+  \frac{\int_\C |P_7(z; q(\mu_*))|^2\,d\mu_*(z)}{3600 \int_\C |z|^{10}\,d\mu_*(z)}
+  \approx 0.9909096 < 1,
+  \qquad
+  \frac{\mathcal{H}_7(\mu_*)}{3600} \approx -0.009586 < 0,
+\]
+contradicting $\mathcal{H}_7(\mu_*) \ge 0$.
+\end{proof}
+
+\subsection{Defeating the Measure Obstruction with a Single Distinct-Pair Square}
+
+Why does $\mu_*$ violate $\mathcal{H}_7(\mu_*) \ge 0$ while $H_7^{\mathrm{int}}(w) \ge 0$
+still holds for all $w \in \C^6$? Because $\mu_*$ places mass $0.9682 \gg 1/6$ on
+a single atom $z = 1$, a concentration impossible for a uniform $6$-atom empirical
+measure $\mu_w = \frac{1}{6}\sum_{j=0}^5 \delta_{w_j}$ unless all $6$ atoms
+coincide!
+
+To inject the exact discrete $m = 6$ uniform-atom constraint into the formal
+power-sum ring $\C[q_{a,b}]$ \emph{without introducing any power-sum syzygies},
+consider a \emph{distinct-pair square} of bidegree $(3,2)$:
+\begin{equation}\label{eq:pair-sq-id}
+  \sum_{j=0}^5 \sum_{l \neq j} \bigl|T(w_j, w_l; q)\bigr|^2
+  = \sum_{j=0}^5 \sum_{l=0}^5 \bigl|T(w_j, w_l; q)\bigr|^2
+    - \sum_{j=0}^5 \bigl|T(w_j, w_j; q)\bigr|^2.
+\end{equation}
+On the right-hand side of~\eqref{eq:pair-sq-id}, every monomial expands formally
+in $\C[q_{a,b}]$ via the rule
+$\sum_{j \neq l} f(w_j) g(w_l) = 36\, q_f q_g - 6\, q_{fg}$.
+For any $w \in \C^6$, the left-hand side is manifestly nonnegative. Yet when
+extended formally to a general probability measure $\mu$, the right-hand side
+evaluates to
+\[
+  36 \iint_{\C^2} \bigl|T(z_1, z_2; q(\mu))\bigr|^2\,d\mu(z_1)\,d\mu(z_2)
+  - 6 \int_\C \bigl|T(z, z; q(\mu))\bigr|^2\,d\mu(z),
+\]
+which \emph{can be strictly negative} on a non-uniform measure such as $\mu_*$
+whenever the diagonal self-interaction exceeds $6$ times the pair interaction!
+
+This insight leads directly to an explicit $7$-term integer-coefficient symmetric
+distinct-pair polynomial of bidegree $(3,2)$:
+\begin{align}\label{eq:T7}
+  T_7(w_j, w_l; q) :={}&
+    8\,q_{1,1}\bigl(w_j|w_l|^2 + |w_j|^2 w_l\bigr)
+    - 6\,q_{1,1}^2 (w_j + w_l)
+    - 5\,q_{1,1} q_{2,0}(\bar{w}_j + \bar{w}_l) \nonumber\\
+  &+ 6\bigl(\bar{w}_j^2 w_l^3 + w_j^3 \bar{w}_l^2\bigr)
+    - 10\,q_{0,2}\bigl(w_j^3 + w_l^3\bigr)
+    + 3\,|w_j|^2|w_l|^2 (w_j + w_l) \nonumber\\
+  &+ 4\,\bar{w}_j \bar{w}_l\bigl(w_j^3 + w_l^3\bigr).
+\end{align}
+Observe two remarkable properties of $T_7$:
+\begin{enumerate}
+  \item On the diagonal $w_0 = \dots = w_5 = c$, all $q_{a,b} = c^a \bar{c}^b$, so
+        $T_7(c, c; q(c)) = 2(8 - 6 - 5 + 6 - 10 + 3 + 4)\,c^3 \bar{c}^2 = 0$
+        identically.
+  \item On the obstructing $3$-atom measure $\mu_*$ of~\eqref{eq:mu-star}, the
+        formal evaluation of~\eqref{eq:pair-sq-id} for $T_7$ is
+        $36 \iint |T_7|^2\,d\mu_*^{\otimes 2} - 6 \int |T_7(z,z)|^2\,d\mu_* \approx -643.34 < 0$,
+        decisively cutting off the continuous-measure relaxation!
+\end{enumerate}
+
+Remarkably, subtracting this \emph{single} distinct-pair square (together with a
+single distinct-pair uniqueness square) moves $H_7^{\mathrm{int}}$ strictly into the
+interior of the three $U(1)$-graded single-index SOS cones!
+
+\begin{theorem}[Unconditional $311$-Square Rational SOS and Classical Dual Smale in Degree $7$]
+\label{thm:H7}
+For every $w \in \C^6$, the exact formal multisymmetric power-sum identity
+\begin{equation}\label{eq:H7-sos}
+  \sum_{j=0}^5 |P_7(w; j)|^2 - 3600 \sum_{j=0}^5 |w_j|^{10}
+  = \mathcal{R}_7(w)
+    + \frac{3}{2} \sum_{j=0}^5 \sum_{l \neq j} \bigl|(w_l - w_j)\,q_{1,1}^2\bigr|^2
+\end{equation}
+holds identically across all $339$ bidegree-$(5,5)$ multisymmetric power-sum
+monomials with zero power-sum syzygies, where $\mathcal{R}_7(w) \ge 0$ is an
+explicit nonnegative sum of $310$ rational squares:
+\begin{itemize}
+  \item $13$ low-rank dense single-index squares across the three $U(1)$-graded
+        blocks: \texttt{s50} (dimension $19$, $1$ square), \texttt{s41} (dimension
+        $38$, $4$ squares), and \texttt{s32} (dimension $52$, $8$ squares);
+  \item $296$ sparse $2$- and $3$-term integer-coefficient single-index squares;
+  \item $1$ explicit $7$-term integer symmetric distinct-pair square
+        $\sum_{j \neq l} |T_7(w_j, w_l; q)|^2$ given by~\eqref{eq:T7}.
+\end{itemize}
+Together with the explicit uniqueness square ($311$ squares in total), this proves
+that for every normalized septic $P \in \mathcal{P}_7$:
+\begin{enumerate}
+  \item $\sum_{\zeta \in \mathrm{roots}(P')} |\zeta|^{-10} \le
+         \sum_{\zeta \in \mathrm{roots}(P')} |\zeta|^{-10} |7\,P(\zeta)/\zeta|^2$,
+        i.e.\ $\Phi^{(5)}_{7,2}(P) \ge 1$;
+  \item $\max_{P'(\zeta)=0} |P(\zeta)/\zeta| \ge \frac{1}{7}$ (Classical Dual Smale
+        Conjecture in degree $7$);
+  \item equality holds in~(1) or~(2) if and only if $P = P_{7,c}$ for some
+        $c \in \C \setminus \{0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Verification and uniqueness]
+Clearing the common denominator $L = 8{,}556{,}758{,}570{,}000{,}000{,}000 \in \Z_{>0}$
+(and $W_{\mathrm{uniq}} = \frac{3}{2} L = 12{,}835{,}137{,}855{,}000{,}000{,}000$),
+the polynomial identity~\eqref{eq:H7-sos} is verified across all $339$ bidegree-$(5,5)$
+monomials in $\Z[q_{a,b}]$ inside Lean~4's kernel via sound integer binary-tree
+reflection (\texttt{rfl}, zero \texttt{native\_decide}; see Section~\ref{sec:formal}).
+For strict uniqueness, if equality holds in~\eqref{eq:H7-sos} and not all $w_j$
+vanish, then $q_{1,1} = \frac{1}{6}\sum_{k=0}^5 |w_k|^2 > 0$, so vanishing of
+$\frac{3}{2}\sum_{j \neq l} |(w_l - w_j) q_{1,1}^2|^2$ immediately yields
+$w_0 = w_1 = \dots = w_5$.
+\end{proof}
+
+\begin{remark}[Relation to Hinkkanen--Kayumov--Khammatova~\cite{HKK2019,HKK2025} and Kayumov--Khammatova~\cite{KK2026JMAA,KK2026PAMS}]
+The Dual Smale Mean Value Conjecture~\eqref{eq:dual-smale} for $n \le 6$ and
+$n = 7$ was first established analytically by
+Hinkkanen--Kayumov--Khammatova~\cite{HKK2019,HKK2025} via case distinctions
+around a critical point of minimal modulus; our companion proofs for
+$n = 8, 9, 10$~\cite{Besevic2026n8v2,Besevic2026n9v2,Besevic2026n10v2} use
+adaptive branch-and-bound over hundreds of thousands of boxes.
+Meanwhile, the strictly stronger Tischler--Tyson polynomial inequality
+$F_n(P) = \frac{1}{n^2}H_n(w) \ge 0$ of Kayumov--Khammatova~\cite{KK2026JMAA,KK2026PAMS}
+was previously proved only for $n \le 5$ and refuted at $n = 9$~\cite{KK2026PAMS}.
+Thus Theorems~\ref{thm:H6} and~\ref{thm:H7} make a twofold contribution: they
+\emph{settle both open degrees $n = 6$ and $n = 7$ of the Kayumov--Khammatova
+inequality $F_n \ge 0$} (leaving $n = 8$ as the sole undecided degree!), and
+simultaneously furnish new, single-identity, zero-branching, exact rational SOS
+proofs of the Dual Smale Conjecture for every $n \in \{3, 4, 5, 6, 7\}$,
+machine-checked in Lean~4. Moreover, the continuous-measure breakdown between
+Corollary~\ref{cor:H6-measure} ($\mathcal{H}_6(\mu) \ge 0$ for all measures) and
+Proposition~\ref{prop:H7-obs} ($\mathcal{H}_7(\mu_*) < 0$, cured for discrete
+$m = 6$ atoms by a single distinct-pair square) provides a conceptual precursor to
+the discrete failure of $F_9 \ge 0$ discovered in~\cite{KK2026PAMS}.
+\end{remark}
+
+% ============================================================================
+\section{Unconditional Global Unweighted \texorpdfstring{$L^4$}{L4} Theorems for \texorpdfstring{$n = 3, 4, 5$}{n = 3, 4, 5}}
+\label{sec:L4}
+
+By Theorem~\ref{thm:master-np}, $p = 4$ is the smallest even integer strictly above
+$p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ for \emph{all} $n \ge 3$
+(since $p_{\mathrm{loc}}(3) = 3 < 4$). We now establish the unconditional global
+inequality $\Phi_{n,4}(P) \ge 1$ for degrees $n = 3, 4, 5$.
+
+\begin{theorem}[Global Unweighted $L^4$ Dual Smale Inequality for Cubics ($n = 3$)]
+\label{thm:deg3-L4}
+For $w = (1, z)$ with $z \in \C \setminus \{0\}$, $t := |z| > 0$, and
+$d := 2(t - \re z) \ge 0$,
+\begin{align*}
+  32 t^4\bigl(\Phi_{3,4}(1, z) - 1\bigr)
+  &= (t - 1)^2 Q_6(t)
+     + 6 d\bigl(t^4(t - 3)^2 + (3t - 1)^2\bigr)
+     + 9 d^2(t^4 + 1),
+\end{align*}
+where the palindromic sextic
+\[
+  Q_6(t) := t^6 - 10t^5 + 33t^4 - 32t^3 + 33t^2 - 10t + 1
+  = \tfrac{1}{4}(t^3-5t^2-5t+1)^2 + \tfrac{3}{4}(t^3-5t^2+5t-1)^2 + 3t^2(t-1)^2
+\]
+is strictly positive for all $t \in \R$.
+Consequently, every $P \in \mathcal{P}_3$ satisfies $\Phi_{3,4}(P) \ge 1$, with
+equality if and only if $P = P_{3,c}$.
+\end{theorem}
+
+For degrees $n = 4$ and $n = 5$, expanding $\Phi_{n,4}(w) - 1$ directly would yield
+rational functions of high degree. Instead, guided by Theorem~\ref{thm:psi-opt}, we
+invoke the curvature-optimal $k = 1$ Cauchy--Schwarz reduction paired with a
+square-root-free AM--GM step.
+
+\begin{theorem}[Global Unweighted $L^4$ Dual Smale Inequalities for Quartics and Quintics ($n = 4, 5$)]
+\label{thm:deg45-L4}
+For $n \in \{4, 5\}$ and every $P \in \mathcal{P}_n$, we have $\Phi_{n,4}(P) \ge 1$,
+with equality if and only if $P = P_{n,c}$.
+\end{theorem}
+
+\begin{proof}[Unified Proof Architecture]
+Let $m := n - 1 \in \{3, 4\}$ and $w \in (\C \setminus \{0\})^m$. Define
+$S := \sum_{j=0}^{m-1} |w_j|^2$, $Q := \sum_{j=0}^{m-1} |w_j|^4$, and
+$L := \sum_{j=0}^{m-1} |w_j|^2 |n Q_j(w)|^2$.
+\begin{enumerate}
+  \item \emph{Curvature-Optimal $k = 1$ Cauchy--Schwarz:}
+        $(m Q)\,\Phi_{n,4}(w) = \bigl(\sum_j |w_j|^4\bigr)\bigl(\sum_j |n Q_j|^4\bigr) \ge L^2$.
+  \item \emph{Square-Root-Free AM--GM:}
+        Since $(m Q + S^2)^2 = 4 m S^2 Q + (m Q - S^2)^2 \ge 4 m S^2 Q$, proving the
+        purely algebraic inequality
+        \begin{equation}\label{eq:2SL}
+          2 S L \ge m Q + S^2
+        \end{equation}
+        implies $4 S^2 L^2 \ge 4 m S^2 Q$, hence $L^2 \ge m Q$ and $\Phi_{n,4}(w) \ge 1$.
+  \item \emph{$S_m$-Symmetric Rational SOS Certificates for~\eqref{eq:2SL}:}
+        \begin{itemize}
+          \item For $n = 4$ ($m = 3$), let $A_4(a,b,c) := 6a - 2(b+c) + bc/a = 3a(4 Q_a)$.
+                We establish the exact $S_3$-symmetric $11$-cyclic-square rational
+                SOS identity (\texttt{G4\_exact\_sos})
+                \[
+                  2 S \sum_{\mathrm{cyc}} |A_4(w_0,w_1,w_2)|^2 - 9(3 Q + S^2)
+                  = \sum_{\mathrm{cyc}} G_4^{\mathrm{cyc}}(w_0,w_1,w_2) \ge 0,
+                \]
+                whose final odd square in each cyclic block is
+                $\frac{601}{666}|(b-c)\bar{a}|^2$, giving immediate strict uniqueness
+                $w_0 = w_1 = w_2$.
+          \item For $n = 5$ ($m = 4$), let
+                $A_5(a,b,c,d) := 30a - 10(b+c+d) + 5(bc+bd+cd)/a - 3bcd/a^2 = 12a(5 Q_a)$.
+                We establish the exact facial-reduced $S_4$-symmetric rational SOS
+                identity (\texttt{G5\_exact\_sos})
+                \[
+                  2 S \sum_{\mathrm{cyc}} |A_5(w_0,w_1,w_2,w_3)|^2 - 144(4 Q + S^2)
+                  = \sum_{\mathrm{cyc}} G_5^{\mathrm{blk}}(w_0,w_1,w_2,w_3) \ge 0,
+                \]
+                decomposed into $4$ identical $S_3$-invariant blocks ($8$ trivial +
+                $1$ sign + $8$ cyclic-$3$ standard squares per block), with final
+                standard uniqueness square
+                $\frac{1408222163665289}{231549965636805}\bigl(|(b-c)\bar{a}|^2
+                + |(c-d)\bar{a}|^2 + |(d-b)\bar{a}|^2\bigr)$, forcing
+                $w_0 = w_1 = w_2 = w_3$.\qedhere
+        \end{itemize}
+\end{enumerate}
+\end{proof}
+
+% ============================================================================
+\section{Exact Equal-Modulus \texorpdfstring{$L^2$}{L2} Theorems (\texorpdfstring{$n = 3, \dots, 7$}{n = 3, ..., 7}) and Degree-\texorpdfstring{$6$}{6} One-Variable Slice}
+\label{sec:eqmod}
+
+By Theorem~\ref{thm:master-np}, along tangential (equal-modulus) directions
+$P_{n,c}$ is a strict local minimum of $\Phi_{n,p}$ for \emph{every} $n \ge 3$ and
+$p > 0$. Remarkably, when all critical points lie on a common circle
+$|\zeta_j| = R > 0$ (equivalently $|w_j| = 1$ after scaling), the unweighted $L^2$
+inequality $\Phi_{n,2}(P) \ge 1$ holds globally even in degrees $n = 3, 4, 5$ where
+the unconstrained $L^2$ inequality fails!
+
+\begin{theorem}[Global Equal-Modulus $L^2$ Dual Smale Inequalities for $n = 3, 4, 5, 6, 7$]
+\label{thm:eqmod}
+Let $n \in \{3, 4, 5, 6, 7\}$ and let $P \in \mathcal{P}_n$ be any normalized
+polynomial whose critical points all have equal modulus $|\zeta| = R > 0$. Then
+$\Phi_{n,2}(P) \ge 1$, with equality if and only if $P = P_{n,c}$.
+\end{theorem}
+
+\begin{proof}[Summary of Exact Unit-Circle Identities]
+Scaling so that $|w_j| = 1$ for all $j = 0, \dots, n-2$ yields $\bar{w}_j = w_j^{-1}$.
+\begin{itemize}
+  \item \emph{$n = 3$:} $\Phi_{3,2}(w) - 1 = \frac{3}{4}|w_0 - w_1|^2$.
+  \item \emph{$n = 4$:} $\Phi_{4,2}(w) - 1 = \frac{1}{18}\bigl((9 - |e_1|^2)(13 - |e_1|^2)
+        + |w_0 - w_1|^2|w_0 - w_2|^2|w_1 - w_2|^2\bigr)$, where $|e_1| \le 3$ by the
+        triangle inequality.
+  \item \emph{$n = 5$:} Rotating so that $\prod_{j=0}^3 w_j = 1$ and parametrizing
+        $w = (uvt, uv^{-1}t^{-1}, u^{-1}vt^{-1}, u^{-1}v^{-1}t)$ with
+        $u = e^{ip}, v = e^{iq}, t = e^{ir}$ and
+        $(X, Y, Z) = (\cos^2 p, \cos^2 q, \cos^2 r) \in [0,1]^3$, we obtain the exact
+        manifestly nonnegative identity
+        \begin{align*}
+          \Phi_{5,2}(w) - 1
+          &= 40\bigl(X(1-X)(Y-Z)^2 + Y(1-Y)(Z-X)^2 + Z(1-Z)(X-Y)^2\bigr) \\
+          &\quad + 640\,XYZ(1-X)(1-Y)(1-Z)
+                 + \tfrac{5}{3}\bigl(X(1-X)+Y(1-Y)+Z(1-Z)\bigr) \\
+          &\quad + \tfrac{55}{18}\bigl((X-Y)^2 + (Y-Z)^2 + (Z-X)^2\bigr).
+        \end{align*}
+  \item \emph{$n = 6$:} Rotating so $\prod_{j=0}^4 w_j = 1$ gives unit-circle
+        conjugate duality $e_4 = \bar{e}_1$, $e_3 = \bar{e}_2$, reducing
+        $\Phi_{6,2}(w) - 1$ via Newton's identities to an exact $11$-term degree-$5$
+        polynomial in $(e_1, \bar{e}_1, e_2, \bar{e}_2)$:
+        \begin{align*}
+          \Phi_{6,2}(w) - 1
+          &= \tfrac{3}{25}(e_1^5 + \bar{e}_1^5)
+             - \tfrac{41}{50}(e_1^3 e_2 + \bar{e}_1^3 \bar{e}_2)
+             + \tfrac{57}{50}(e_1^2 \bar{e}_2 + \bar{e}_1^2 e_2) \\
+          &\quad + \tfrac{33}{25}(e_1 e_2^2 + \bar{e}_1 \bar{e}_2^2)
+                 - \tfrac{39}{25}|e_1|^2 - \tfrac{23}{4}|e_2|^2 + 24.
+        \end{align*}
+        This equals a strictly positive definite $21$-square rational SOS ($3$ blocks
+        of $7$ squares graded by $\Z/5\Z$-weight $W \in \{0,1,2\}$) with final
+        uniqueness square $D_{\mathrm{last}}\sum_{j=0}^4 |(\bar{e}_1/5)w_j - 1|^2$.
+  \item \emph{$n = 7$:} Rotating so $\prod_{j=0}^5 w_j = 1$ gives $e_5 = \bar{e}_1$,
+        $e_4 = \bar{e}_2$, and $e_3 = \bar{e}_3 \in \R$. In normalized coordinates
+        $(E_1, E_2, E_3) = (e_1/6, e_2/15, e_3/20)$, $\Phi_{7,2}(w) - 1$ reduces to
+        an exact $18$-term degree-$6$ polynomial certified by a strictly positive
+        definite $36$-square $\Z/6\Z$-graded rational SOS ($3$ blocks of $12$
+        squares, verified in twelve $3$-square chunks purely by \texttt{ring}),
+        with final uniqueness square
+        $D_{\mathrm{last}}\sum_{j=0}^5 |(\bar{e}_1/6)w_j - 1|^2$.\qedhere
+\end{itemize}
+\end{proof}
+
+Finally, we analyze the critical one-complex-variable family
+$w = (1, \dots, 1, z)$ ($z \in \C \setminus \{0\}$), corresponding to polynomials
+with a critical point of multiplicity at least $n - 2$.
+
+\begin{theorem}[All-$n$ Formula and Degree-$6$ Global $L^2$ Proof on the $(1,\dots,1,z)$ Slice]
+\label{thm:deg6-onevar}
+For every $n \ge 3$ and every $z \in \C \setminus \{0\}$, the inverse-critical-point
+tuple $w = (1, \dots, 1, z) \in \C^{n-1}$ satisfies the exact closed forms
+\[
+  n Q_1(1, \dots, 1, z) = \frac{n - z}{n - 1}, \qquad
+  n Q_z(1, \dots, 1, z) = \frac{n z^{n-1} - z^n + (z - 1)^n}{(n - 1) z^{n-2}}.
+\]
+For $n = 6$, setting $z = 1 + u + i y$ ($u, y \in \R$) yields
+$125\,|z|^8\bigl(\Phi_{6,2}(1,1,1,1,z) - 1\bigr) = F_6(u, y)$, where the real
+degree-$10$ polynomial $F_6(u, y)$ admits an exact $20$-square rational SOS
+decomposition ($18$ explicit squares plus a strictly positive quadratic floor
+$c_u u^2 + c_y y^2$ with $c_u, c_y > 0$). Consequently, every normalized sextic
+$P \in \mathcal{P}_6$ with a critical point of multiplicity at least $4$ satisfies
+$\Phi_{6,2}(P) \ge 1$, with equality if and only if $P = P_{6,c}$.
+\end{theorem}
+
+Theorem~\ref{thm:deg6-onevar} resolves the one-dimensional slice hosting the tightest
+known non-extremal local minimum ($\Phi_{6,2} \approx 1.0079784$) of $\Phi_{6,2}$
+over all of $\C^5$.
+
+\begin{remark}[Towards Unconditional Unweighted $\Phi_{6,2} \ge 1$]
+In critical-point coordinates $\zeta_j = w_j^{-1}$, the common denominator
+$e_5(\zeta) = \prod_{k=0}^4 \zeta_k$ clears all divisions in $\Phi_{6,2}$
+simultaneously, turning $\Phi_{6,2} \ge 1$ into a bidegree-$(5,5)$ $S_5$-invariant
+Hermitian polynomial inequality $U_6(\zeta) \ge 0$. While $U_6(\zeta)$ itself is
+not a sum of squares at bidegree $(5,5)$, lifting via the strictly positive
+Quillen--Reznick multiplier~\cite{Quillen1968,Reznick1995}
+$\bigl(\sum_{j=0}^4 |\zeta_j|^2\bigr) U_6(\zeta)$ at bidegree $(6,6)$ provides a
+promising algebraic route to unconditional unweighted $\Phi_{6,2} \ge 1$ (left as
+active ongoing work).
+\end{remark}
+
+% ============================================================================
+\section{Formal Verification in Lean 4.36.0 and Pure-Kernel Reflection}
+\label{sec:formal}
+
+Every theorem and proposition stated as proved in Sections~\ref{sec:intro}--\ref{sec:eqmod}
+(with the explicit exception of the numerical measure evaluation in
+Proposition~\ref{prop:H7-obs}, which serves solely to explain why single-index SOS
+cannot work at $n = 7$) is machine-checked in pure \textbf{Lean~4.36.0} (Mathlib4)
+inside the self-contained repository \texttt{dual-smale-lp-sos}.
+An all-degree Fundamental Theorem of Algebra bridge
+(\texttt{exists\_invCrits\_representation} in \texttt{DualSmaleLp/Defs.lean}) lifts
+every inverse-critical-point theorem to literal polynomials $P \in \C[X]$ with
+$\deg P = n$, $P(0) = 0$, $P'(0) = 1$.
+
+\subsection{Pure-Kernel Integer Reflection for Degree \texorpdfstring{$n = 7$}{n = 7}}
+
+Direct tactic expansion (\texttt{ring}) of a $311$-square identity over $339$
+bidegree-$(5,5)$ multisymmetric power-sum monomials would be prohibitively slow.
+Instead, \texttt{DualSmaleLp/Degree7L2Global.lean} implements a completely
+self-contained, formally verified reflection engine inside Lean~4:
+\begin{enumerate}
+  \item Every power sum $q_{a,b}$ ($0 \le a, b \le 5$, $(a,b) \neq (0,0)$) is indexed
+        by $i = 6a + b - 1 \in \{0, \dots, 34\}$ with conjugation involution
+        $\mathrm{conjIdx}(i)$, and monomials are sorted lists of indices keyed into
+        a pre-balanced binary search tree \texttt{N7MTree} with integer coefficients
+        in $\Z$.
+  \item Soundness theorems prove that accumulating (a) dense Gram outer products
+        (\texttt{n7AddGram}), (b) sparse single-index squares
+        (\texttt{n7AddSingleSq}), and (c) distinct-pair squares
+        (\texttt{n7AddPairSq}, applying $\sum_{j \neq l} f_j g_l = 36 q_f q_g - 6 q_{fg}$)
+        commutes identically with evaluation into $\C$.
+  \item The cancellation of all $339$ monomials in \texttt{n7DiffTree} (with common
+        denominator $L = 8{,}556{,}758{,}570{,}000{,}000{,}000$) and the positivity
+        of all square weights are certified directly by definitional equality
+        \texttt{rfl} inside Lean's C++ kernel---with \emph{zero}
+        \texttt{native\_decide} and zero external trust.
+\end{enumerate}
+
+\subsection{Traceability Map and Axiom Audit}
+
+Table~\ref{tab:trace} maps every headline result in this paper to its exact Lean~4
+module and declaration name. Auditing all $84$ headline declarations ($78$ across
+the $12$ modules in \texttt{check\_axioms.lean} plus all $6$ headline theorems of
+\texttt{Degree7L2Global.lean}) via \texttt{\#print axioms} confirms zero
+\texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and strict dependence solely on
+the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Traceability map from paper results to audited Lean~4.36.0 declarations (all strictly \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:trace}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+Paper Result & Lean Module & Audited Lean~4.36.0 Declaration(s) \\
+\midrule
+Prop.~\ref{prop:shift} (Shift \& $\delta_j^2$ cancel) & \texttt{AllNPhaseTransition} & \texttt{n\_mul\_quotient\_one\_add}, \texttt{n\_mul\_quotient\_perturbation\_exact} \\
+Thm.~\ref{thm:master-np} (All-$(n,p)$ \& ball) & \texttt{AllNPhaseTransition} & \texttt{master\_all\_n\_p\_phase\_transition}, \texttt{phase\_transition\_supercritical\_ball} \\
+Thm.~\ref{thm:master-np} (Subcritical refut.) & \texttt{AllNPhaseTransition} & \texttt{phase\_transition\_subcritical\_refutation}, \texttt{L1\_dual\_smale\_fails\_all\_n} \\
+Thm.~\ref{thm:master-npk} (Weighted $(n,p,k)$) & \texttt{AllNWeightedL4} & \texttt{master\_all\_n\_p\_k\_weighted\_phase\_transition}, \texttt{weighted\_phase\_transition\_supercritical\_ball} \\
+Thm.~\ref{thm:psi-opt} ($\Psi_{n,k}$ optimal $k=1$) & \texttt{AllNWeightedL4} & \texttt{psiWeighted\_le\_phiL4}, \texttt{master\_all\_n\_k\_psi\_phase\_transition}, \texttt{psi\_k\_one\_strict\_local\_min\_all\_n} \\
+Thm.~\ref{thm:sep5} ($n=5, p=2$ sep.) & \texttt{Degree5L2Separation} & \texttt{phiL2\_w5Counterexample\_eq}, \texttt{local\_vs\_global\_threshold\_separation\_n5} \\
+Prop.~\ref{prop:denom-clear} (Denom.\ clear) & \texttt{AllNWeightedL4} & \texttt{denomClearedQuotient\_eq}, \texttt{phiWeighted\_denom\_clearing\_ge\_one\_iff} \\
+Thm.~\ref{thm:Hn345} ($H_3, H_4, H_5$ SOS) & \texttt{AllNWeightedL4} & \texttt{F3\_exact\_sos}, \texttt{F4\_exact\_3term\_sos}, \texttt{F5\_exact\_sos}, \texttt{degree\{3,4,5\}\_classical\_dual\_smale} \\
+Thm.~\ref{thm:H6} ($n=6$ 36-sq SOS) & \texttt{Degree6L2Global} & \texttt{H6\_exact\_sos}, \texttt{degree6\_weighted\_L2\_global}, \texttt{degree6\_dual\_smale\_global\_polynomial} \\
+Thm.~\ref{thm:H7} ($n=7$ 311-sq SOS) & \texttt{Degree7L2Global} & \texttt{H7\_exact\_sos}, \texttt{degree7\_weighted\_L2\_global}, \texttt{degree7\_dual\_smale\_global\_polynomial} \\
+Thm.~\ref{thm:deg3-L4} ($n=3$ global $L^4$) & \texttt{Degree3L4Global} & \texttt{degree3\_L4\_exact\_sos}, \texttt{degree3\_L4\_global\_polynomial} \\
+Thm.~\ref{thm:deg45-L4} ($n=4,5$ global $L^4$) & \texttt{Degree\{4,5\}L4Global} & \texttt{G4\_exact\_sos}, \texttt{G5\_exact\_sos}, \texttt{degree\{4,5\}\_L4\_global\_polynomial} \\
+Thm.~\ref{thm:eqmod} (Eq-mod $n=3,4,5$) & \texttt{EqualModulusL2} & \texttt{degree\{3,4,5\}\_equal\_modulus\_L2\_polynomial} \\
+Thm.~\ref{thm:eqmod} (Eq-mod $n=6,7$) & \texttt{Degree\{6,7\}EqualModulusL2} & \texttt{degree\{6,7\}\_unit\_circle\_sos\_identity}, \texttt{degree\{6,7\}\_equal\_modulus\_L2\_polynomial} \\
+Thm.~\ref{thm:deg6-onevar} ($n=6$ 1-var slice) & \texttt{Degree6OneVarL2} & \texttt{F6Poly\_eq\_sos}, \texttt{degree6\_oneVar\_L2\_global\_polynomial} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Open Problems}
+\label{sec:open}
+
+The results of this paper open several crisp algebraic and analytic problems on
+the $L^p$ and weighted-$L^p$ Dual Smale hierarchy:
+
+\begin{problem}[Exact Global Thresholds $p_{\mathrm{glob}}(n)$]
+Determine the exact global unweighted threshold $p_{\mathrm{glob}}(n)$ for $n \ge 3$.
+In particular, prove rigorously that $p_{\mathrm{glob}}(6) < 2$---so that the
+unweighted $L^2$ Dual Smale inequality $\Phi_{6,2}(P) \ge 1$ holds globally for
+all complex sextics---and determine whether $\Phi_{n,2}(P) \ge 1$ holds for every
+$n \ge 6$.
+\end{problem}
+
+\begin{problem}[The Sole Undecided Degree $n = 8$ of the Kayumov--Khammatova Inequality $F_n \ge 0$]
+Since Kayumov--Khammatova~\cite{KK2026PAMS} proved $F_n(P) \ge 0$ for $n \le 5$
+and refuted $F_9(P) \ge 0$, and Theorems~\ref{thm:H6}--\ref{thm:H7} establish
+$F_6(P) \ge 0$ and $F_7(P) \ge 0$ (with strict uniqueness), \emph{$n = 8$ is now
+the single remaining undecided degree} of the Kayumov--Khammatova Tischler--Tyson
+inequality. Does $F_8(P) = \frac{1}{64}H_8(w) \ge 0$ hold for every octic
+$P \in \mathcal{P}_8$ (as preliminary numerical optimization suggests), or does
+$F_8$ admit a counterexample?
+\end{problem}
+
+\begin{problem}[The $r$-Tuple Distinct-Index SOS Hierarchy and Higher-Degree Substitutes]
+For $n \le 6$, single-index ($r = 1$) zero-syzygy multisymmetric power-sum squares
+suffice to certify $H_n \ge 0$; at $n = 7$, the continuous-measure obstruction
+(Proposition~\ref{prop:H7-obs}) forces $r = 2$ distinct-pair squares
+$\sum_{j \neq l} |T(w_j, w_l; q)|^2$. Does the hierarchy of $r$-tuple
+distinct-index squares
+\[
+  \sum_{\substack{j_1, \dots, j_r \in \{0,\dots,n-2\} \\ \text{pairwise distinct}}}
+    \bigl|T\bigl(w_{j_1}, \dots, w_{j_r}; q\bigr)\bigr|^2
+\]
+yield a zero-syzygy rational SOS proof of $F_8 \ge 0$ (if true)? And for degrees
+$n \ge 9$ where $F_n \ge 0$ fails~\cite{KK2026PAMS}, does a higher-exponent or
+higher-weight member of our family $\Phi^{(k)}_{n,p}(P) \ge 1$ (e.g., $p = 4$ or
+$k > n - 2$) remain globally valid and SOS-certifiable?
+\end{problem}
+
+\begin{problem}[All-Degree Unweighted $L^4$ Dual Smale Conjecture]
+Does $\Phi_{n,4}(P) \ge 1$ hold globally for every $n \ge 3$ and every
+$P \in \mathcal{P}_n$? More strongly, does the curvature-optimal $k = 1$
+Cauchy--Schwarz lower bound $\Psi_{n,1}(P) \ge 1$ hold globally for all $n \ge 3$?
+\end{problem}
+
+% ============================================================================
+\begin{thebibliography}{21}
+
+\bibitem{Besevic2026n8v2}
+I.~Besevic,
+\emph{The Dual Smale Mean Value Conjecture for Degree Eight: A Complete Pure
+Lean 4 Kernel Proof via Two-Variable Grace--Walsh--Szeg\H{o} Collapse},
+Preprint, 2026.
+
+\bibitem{Besevic2026n9v2}
+I.~Besevic,
+\emph{The Dual Smale Mean Value Conjecture for Degree Nine: A Complete Pure
+Lean 4 Kernel Proof via Hybrid Two-Variable Grace--Walsh--Szeg\H{o} Collapse},
+Zenodo, DOI: 10.5281/zenodo.24646133, 2026.
+
+\bibitem{Besevic2026n10v2}
+I.~Besevic,
+\emph{The Dual Smale Mean Value Conjecture for Degree Ten: A Complete Pure
+Lean 4 Kernel Proof via Adaptive Two- and Three-Variable Grace--Walsh--Szeg\H{o}
+Collapse},
+Preprint, 2026.
+
+\bibitem{ConteFujikawaLakic2007}
+A.~Conte, E.~Fujikawa, and N.~Lakic,
+\emph{Smale's mean value conjecture and the coefficients of univalent functions},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{135} (2007), no.~10, 3295--3301.
+
+\bibitem{Dubinin2019}
+V.~N.~Dubinin,
+\emph{On the dual mean-value conjecture for complex polynomials},
+Math.\ Notes \textbf{106} (2019), no.~1, 133--135.
+
+\bibitem{DubininSugawa2009}
+V.~N.~Dubinin and T.~Sugawa,
+\emph{Dual mean value problem for complex polynomials},
+Proc.\ Japan Acad.\ Ser.\ A Math.\ Sci.\ \textbf{85} (2009), no.~9, 135--137.
+
+\bibitem{HKK2019}
+A.~Hinkkanen, I.~R.~Kayumov, and D.~M.~Khammatova,
+\emph{Dual Smale's mean value conjecture},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{147} (2019), no.~12, 5227--5237.
+
+\bibitem{HKK2025}
+A.~Hinkkanen, I.~R.~Kayumov, and D.~M.~Khammatova,
+\emph{Dual Smale's mean value conjecture for $n = 7$},
+Constr.\ Approx.\ \textbf{61} (2025), 603--613, arXiv:2303.17586.
+
+\bibitem{JatarNg2026}
+A.~Jatar and T.~W.~Ng,
+\emph{Smale's mean value conjecture and its dual conjecture for complex polynomials},
+arXiv:2608.27047, 2026.
+
+\bibitem{KK2026JMAA}
+I.~R.~Kayumov and D.~M.~Khammatova,
+\emph{On an inequality related to Dual Smale's mean value conjecture},
+J.\ Math.\ Anal.\ Appl.\ \textbf{556} (2026), no.~1, Part~2, 130108,
+DOI: 10.1016/j.jmaa.2025.130108.
+
+\bibitem{KK2026PAMS}
+I.~R.~Kayumov and D.~M.~Khammatova,
+\emph{On a Tischler--Tyson type inequality for critical points of a complex polynomial},
+Proc.\ Amer.\ Math.\ Soc.\ (2026), in press,
+DOI: 10.1090/proc/17978.
+
+\bibitem{KK2026kSym}
+I.~R.~Kayumov and D.~M.~Khammatova,
+\emph{Tischler--Tyson type inequality for $k$-symmetric polynomials},
+arXiv:2611.41097, 2026.
+
+\bibitem{Ng2003}
+T.~W.~Ng,
+\emph{Smale's mean value conjecture for odd polynomials},
+J.\ Aust.\ Math.\ Soc.\ \textbf{75} (2003), no.~3, 409--411.
+
+\bibitem{Ng2007}
+T.~W.~Ng,
+\emph{Smale's mean-value conjecture and the amoeba},
+Preprint, 2007.
+
+\bibitem{Quillen1968}
+D.~G.~Quillen,
+\emph{On the representation of hermitian forms as sums of squares},
+Invent.\ Math.\ \textbf{5} (1968), 237--242.
+
+\bibitem{RahmanSchmeisser2002}
+Q.~I.~Rahman and G.~Schmeisser,
+\emph{Analytic Theory of Polynomials},
+London Mathematical Society Monographs (New Series), vol.~26,
+Oxford University Press, Oxford, 2002.
+
+\bibitem{Reznick1995}
+B.~Reznick,
+\emph{Uniform denominators in Hilbert's seventeenth problem},
+Math.\ Z.\ \textbf{220} (1995), 75--97.
+
+\bibitem{Smale1981}
+S.~Smale,
+\emph{The fundamental theorem of algebra and complexity theory},
+Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{4} (1981), no.~1, 1--36.
+
+\bibitem{Tang2025}
+Q.~Tang,
+\emph{Dual Smale's mean value conjecture for odd polynomials},
+arXiv:2510.16875, 2025.
+
+\bibitem{Tischler1989}
+D.~Tischler,
+\emph{Critical points and values of complex polynomials},
+J.\ Complexity \textbf{5} (1989), no.~4, 438--456.
+
+\bibitem{Tyson2005}
+J.~T.~Tyson,
+\emph{Counterexamples to Tischler's strong form of Smale's mean value conjecture},
+Bull.\ London Math.\ Soc.\ \textbf{37} (2005), no.~1, 95--106.
+
+\end{thebibliography}
+
+\end{document}
