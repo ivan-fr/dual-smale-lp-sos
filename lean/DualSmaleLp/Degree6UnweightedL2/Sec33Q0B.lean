@@ -5,6 +5,8 @@ import DualSmaleLp.Degree6UnweightedL2.Sec33DeltasB
 import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32a
 import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32b
 import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32c
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32d
+import DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32e
 
 open scoped BigOperators
 open Polynomial Complex
@@ -40,24 +42,24 @@ def q0Vec_33B : List ℤ := [
   -9383607376512, 7723861536192, -2066490270144
 ]
 
-private lemma part_33_32_ok : checkRowPartition 62 [c33_32a_idxs, c33_32b_idxs, c33_32c_idxs] = true := by decide +kernel
-private lemma sum_33B_ok : checkVecSumEq [c33_32a_q0, c33_32b_q0, c33_32c_q0] q0Vec_33B = true := by decide +kernel
+private lemma part_33_32_ok : checkRowPartition 62 [c33_32a_idxs, c33_32b_idxs, c33_32c_idxs, c33_32d_idxs, c33_32e_idxs] = true := by decide +kernel
+private lemma sum_33B_ok : checkVecSumEq [c33_32a_q0, c33_32b_q0, c33_32c_q0, c33_32d_q0, c33_32e_q0] q0Vec_33B = true := by decide +kernel
 
 theorem sec33q0b_rhs_nonneg (ζ : Fin 5 → ℂ) :
     0 ≤ ((certMlcm : ℂ) * evalOrbVec orbReps9 q0Vec_33B ζ + (24 : ℂ) * ((evalOrbVec orbReps9 delVec_33_32_a ζ + evalOrbVec orbReps9 delVec_33_32_b ζ))).re := by
-  have hpsd_33_32 := blockFormFull_re_nonneg 62 1000 certMlcm Q0_33_32 L_33_32 del_33_32 rm_33_32 v_33_32 dd_33_32_ok del_33_32_ok ζ
-  have hdelm_33_32 := checkBlockDeltas_meta del_33_32_ok
-  have hsp_33_32 := blockFormFull_split 62 certMlcm hdelm_33_32.1 Q0_33_32 del_33_32 v_33_32 hdelm_33_32.2 ζ
-  have hdv_33_32 := eval_delVec_33_32 ζ
-  have h32_part := blockQ0_eq_sum_chunks 62 [c33_32a_idxs, c33_32b_idxs, c33_32c_idxs] Q0_33_32 v_33_32 ζ part_33_32_ok
-  have hsum := evalOrbVec_of_checkVecSumEq orbReps9 [c33_32a_q0, c33_32b_q0, c33_32c_q0] q0Vec_33B sum_33B_ok ζ
+  have hpsd := blockFormFull_re_nonneg 62 1000 certMlcm Q0_33_32 L_33_32 del_33_32 rm_33_32 v_33_32 dd_33_32_ok del_33_32_ok ζ
+  have hdelm := checkBlockDeltas_meta del_33_32_ok
+  have hsp := blockFormFull_split 62 certMlcm hdelm.1 Q0_33_32 del_33_32 v_33_32 hdelm.2 ζ
+  have hdv := eval_delVec_33_32 ζ
+  have hpart := blockQ0_eq_sum_chunks 62 [c33_32a_idxs, c33_32b_idxs, c33_32c_idxs, c33_32d_idxs, c33_32e_idxs] Q0_33_32 v_33_32 ζ part_33_32_ok
+  have hsum := evalOrbVec_of_checkVecSumEq orbReps9 [c33_32a_q0, c33_32b_q0, c33_32c_q0, c33_32d_q0, c33_32e_q0] q0Vec_33B sum_33B_ok ζ
   have hq0 : evalOrbVec orbReps9 q0Vec_33B ζ = (24 : ℂ) * (blockQ0 62 Q0_33_32 v_33_32 ζ + 0 + 0 + 0) := by
     rw [← hsum]
-    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at h32_part ⊢
-    rw [c33_32a_eval ζ, c33_32b_eval ζ, c33_32c_eval ζ, ← h32_part]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at hpart ⊢
+    rw [c33_32a_eval ζ, c33_32b_eval ζ, c33_32c_eval ζ, c33_32d_eval ζ, c33_32e_eval ζ, ← hpart]
     ring
-  have hgoal := combine_1_block_nonneg certMlcm certMlcm_pos hq0 hsp_33_32 hpsd_33_32
-  rw [← hdv_33_32] at hgoal
+  have hgoal := combine_1_block_nonneg certMlcm certMlcm_pos hq0 hsp hpsd
+  rw [← hdv] at hgoal
   exact hgoal
 
 end DualSmaleLp.U6L2

@@ -152,26 +152,36 @@ jobs:
             target: DualSmaleLp.Degree6UnweightedL2.Sec33DeltasA
           - shard: Sec33DeltasB
             target: DualSmaleLp.Degree6UnweightedL2.Sec33DeltasB
-          - shard: Sec33Q0_5
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5
+          - shard: Sec33Q0_5a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5a
+          - shard: Sec33Q0_5b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5b
+          - shard: Sec33Q0_5c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5c
+          - shard: Sec33Q0_5d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5d
           - shard: Sec33Q0_41a
             target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41a
           - shard: Sec33Q0_41b
             target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41b
+          - shard: Sec33Q0_41c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41c
+          - shard: Sec33Q0_41d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41d
+          - shard: Sec33Q0_41e
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41e
+          - shard: Sec33Q0_41f
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41f
           - shard: Sec33Q0_32a
             target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32a
           - shard: Sec33Q0_32b
             target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32b
           - shard: Sec33Q0_32c
             target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32c
-          - shard: Sec33Q0_311a
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311a
-          - shard: Sec33Q0_311b
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311b
-          - shard: Sec33Q0_311c
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311c
-          - shard: Sec33Q0_311d
-            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311d
+          - shard: Sec33Q0_32d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32d
+          - shard: Sec33Q0_32e
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32e
     steps:
       - uses: actions/checkout@v4
       - name: Install elan & Lean 4.36.0
@@ -206,7 +216,7 @@ jobs:
           path: s3-${{ matrix.shard }}.tar.gz
           retention-days: 1
 
-  stage4-sec42q0:
+  stage4-remaining-q0:
     name: Stage 4 — ${{ matrix.shard }}
     needs: [stage1-defs, stage2-basis, stage3-deltas-and-sec33q0]
     runs-on: ubuntu-latest
@@ -214,18 +224,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - shard: Sec33Q0_311a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311a
+          - shard: Sec33Q0_311b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311b
+          - shard: Sec33Q0_311c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311c
+          - shard: Sec33Q0_311d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311d
+          - shard: Sec33Q0_311e
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311e
           - shard: Sec42Q0A
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0A
           - shard: Sec42Q0_32a
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32a
           - shard: Sec42Q0_32b
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32b
+          - shard: Sec42Q0_32c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32c
+          - shard: Sec42Q0_32d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32d
           - shard: Sec42Q0_311a
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311a
           - shard: Sec42Q0_311b
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311b
           - shard: Sec42Q0_311c
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311c
+          - shard: Sec42Q0_311d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311d
     steps:
       - uses: actions/checkout@v4
       - name: Install elan & Lean 4.36.0
@@ -262,7 +288,7 @@ jobs:
 
   stage5-verify:
     name: Stage 5 — Assemble DualSmaleLp & Audit All 89 Axioms
-    needs: [stage1-defs, stage2-basis, stage3-deltas-and-sec33q0, stage4-sec42q0]
+    needs: [stage1-defs, stage2-basis, stage3-deltas-and-sec33q0, stage4-remaining-q0]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
