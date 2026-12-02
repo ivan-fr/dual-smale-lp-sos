@@ -33,7 +33,7 @@
 \email{ivan.besevic@edu.esiee-it.fr}
 \thanks{ORCID: \texttt{0009-0004-4124-1465}. All formally verified theorems in this paper are machine-checked in pure Lean~4.36.0 (Mathlib4) with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and strictly the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.}
 
-\date{December 1, 2026}
+\date{December 2, 2026}
 
 \subjclass[2020]{Primary 30C10, 30C15; Secondary 14P10, 68V20}
 \keywords{Dual Smale mean value conjecture, critical points of polynomials,
@@ -65,7 +65,8 @@ $\Phi^{(n-2)}_{n,2}(P) \ge 1$ is equivalent to the Tischler--Tyson-type polynomi
 inequality $F_n(P) = \frac{1}{n^2} H_n(w) \ge 0$ recently introduced by Kayumov and
 Khammatova (2026), who proved $F_n \ge 0$ for $n \le 5$ and constructed a
 counterexample at $n = 9$.
-We establish five families of results, all formally verified in pure Lean~4.36.0:
+We establish six families of results, all formally verified in pure Lean~4.36.0
+(90 audited headline theorems, strictly \texttt{[propext, Classical.choice, Quot.sound]}):
 (i) exact all-degree ($n \ge 3$) second-order expansions yielding the local
 threshold $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$, the linear weighted shift
 $p_c(n,k) = \frac{n}{n-2} - 4k$, uniform multivariate open-ball strict local
@@ -87,9 +88,16 @@ SOS at $n = 7$ driven by one explicit $7$-term symmetric distinct-pair square an
 certified by pure kernel reflection (\texttt{rfl});
 (iv) unconditional global unweighted $L^4$ theorems for $n = 3, 4, 5, 6$ (including a
 single-charge-sector $669$-square $S_4$-isotypic rational SOS proof for all complex
-sextics certified by pure kernel reflection); and
-(v) exact equal-modulus $L^2$ theorems for $n = 3, 4, 5, 6, 7$ together with a
-$20$-square rational SOS proof of $\Phi_{6,2}(1,1,1,1,z) \ge 1$.
+sextics certified by pure kernel reflection);
+(v) the \emph{unconditional global unweighted $L^2$ Dual Smale Theorem in degree $6$},
+proving $\Phi_{6,2}(P) \ge 1$ with strict uniqueness of $P_{6,c}$ for every complex
+sextic $P \in \mathcal{P}_6$ via a Quillen--Reznick multiplier lift
+$(\sum_{j=0}^4 |\zeta_j|^2) U_6(\zeta)$ into $12$ $S_5$-isotypic Hermitian SOS blocks
+(total dimension $537$, exact Cholesky--Gershgorin PSD certificates, and a
+$333$-orbit Kronecker-packed integer identity), thereby establishing the sharp
+global $L^2$ degree transition $p_{\mathrm{glob}}(5) > 2 \ge p_{\mathrm{glob}}(6) \ge \frac{3}{2}$; and
+(vi) exact equal-modulus $L^2$ theorems for $n = 3, 4, 5, 6, 7$ together with a
+$20$-square rational SOS proof on the critical one-variable slice $\Phi_{6,2}(1,1,1,1,z) \ge 1$.
 \end{abstract}
 
 \maketitle
@@ -283,6 +291,20 @@ The core results established in this paper and formally verified in Lean~4.36.0 
         identities (Theorems~\ref{thm:deg3-L4} and~\ref{thm:deg456-L4}), including
         a $669$-square single-charge-sector $S_4$-isotypic SOS certificate for
         $S \cdot G_6$ verified purely by kernel reflection (\texttt{rfl}).
+  \item \textbf{Unconditional Global Unweighted $L^2$ Theorem in Degree $6$ and
+        Sharp $p = 2$ Degree Transition (Section~\ref{sec:deg6-unweighted-L2}):}
+        In critical-point coordinates $\zeta_j = w_j^{-1}$, clearing the common
+        denominator $e_5(\zeta)$ converts $\Phi_{6,2}(P) \ge 1$ into a bidegree-$(5,5)$
+        $S_5$-invariant Hermitian polynomial inequality $U_6(\zeta) \ge 0$ which is
+        \emph{not} SOS at bidegree $(5,5)$. Multiplying by the Quillen--Reznick
+        multiplier $p_{1,1}(\zeta) = \sum_{j=0}^4 |\zeta_j|^2$ moves the form
+        strictly into the bidegree-$(6,6)$ Hermitian SOS cone across $12$
+        $S_5$-isotypic blocks (total dimension $537$), yielding an unconditional
+        machine-checked proof that $\Phi_{6,2}(P) \ge 1$ for \emph{every} complex
+        sextic $P \in \mathcal{P}_6$ with strict uniqueness of $P_{6,c}$
+        (Theorem~\ref{thm:deg6-unweighted-L2}). Together with Theorem~\ref{thm:sep5},
+        this proves the sharp global $L^2$ transition
+        $p_{\mathrm{glob}}(5) > 2 \ge p_{\mathrm{glob}}(6) \ge \frac{3}{2}$.
   \item \textbf{Equal-Modulus $L^2$ ($n = 3, \dots, 7$) and Degree-$6$ One-Variable
         Slice (Section~\ref{sec:eqmod}):}
         We establish $\Phi_{n,2}(P) \ge 1$ with strict uniqueness whenever all
@@ -305,7 +327,7 @@ Deg.\ $n$ & Classical Dual Smale & Weighted-$L^2$ ($H_n$) & Unweighted $L^4$ & E
 $n = 3$ & Proved (1-sq SOS) & Proved ($k=1$) & Proved (3-sq SOS) & Proved (exact id.) & Fails (proved) \\
 $n = 4$ & Proved (3-term $\Z$-SOS) & Proved ($k=2$) & Proved (11-cyc SOS) & Proved (exact id.) & Fails (critical) \\
 $n = 5$ & Proved ($S_4$ 8-blk SOS) & Proved ($k=3$) & Proved ($S_4$ 3-blk) & Proved (exact SOS) & Local min; global fails \\
-$n = 6$ & Proved (36-sq PS-SOS) & Proved ($k=4$) & Proved (669-sq $S_4$-SOS) & Proved (21-sq SOS) & 1-var \& eq-mod proved \\
+$n = 6$ & Proved (36-sq PS-SOS) & Proved ($k=4$) & Proved (669-sq $S_4$-SOS) & Proved (21-sq SOS) & \textbf{Proved (12-blk $S_5$ QR-SOS)} \\
 $n = 7$ & Proved (311-sq pair+PS) & Proved ($k=5$) & Open-ball local min & Proved (36-sq SOS) & Open-ball local min \\
 All $n \ge 3$ & Local min ($p+4k > \frac{n}{n-2}$) & Open-ball local min & Open-ball local min & Tang.\ local min & $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ \\
 \bottomrule
@@ -566,11 +588,11 @@ Combining this with the global $L^4$ bound $\Phi_{5,4} \ge 1$
 \]
 \end{theorem}
 
-\begin{remark}[Numerical Landscape of $p_{\mathrm{loc}}(n)$ vs.\ $p_{\mathrm{glob}}(n)$]
-In degree $n = 5$, numerical optimization indicates that $\inf_{P \in \mathcal{P}_5} \Phi_{5,2}(P) \approx 0.9510$ (attained near an asymmetric real-pair plus conjugate-pair configuration similar to $w^*$), and that the global threshold crosses $p = 2$ between $n = 5$ and $n = 6$.
+\begin{remark}[Landscape of $p_{\mathrm{loc}}(n)$ vs.\ $p_{\mathrm{glob}}(n)$]
+In degree $n = 5$, numerical optimization indicates that $\inf_{P \in \mathcal{P}_5} \Phi_{5,2}(P) \approx 0.9510$ (attained near an asymmetric real-pair plus conjugate-pair configuration similar to $w^*$). Combining Theorem~\ref{thm:sep5} with our unconditional degree-$6$ unweighted $L^2$ theorem (Theorem~\ref{thm:deg6-unweighted-L2}) rigorously proves that the global threshold crosses $p = 2$ sharply between $n = 5$ and $n = 6$: $p_{\mathrm{glob}}(5) > 2 \ge p_{\mathrm{glob}}(6)$.
 Table~\ref{tab:thresholds} contrasts the exact proved local threshold
 $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ against numerical estimates of
-$p_{\mathrm{glob}}(n)$ and our rigorous bounds.
+$p_{\mathrm{glob}}(n)$ and our formally verified bounds.
 \end{remark}
 
 \begin{table}[ht]
@@ -585,7 +607,7 @@ Degree $n$ & Exact $p_{\mathrm{loc}}(n) = \frac{n}{n-2}$ & Numerical $p_{\mathrm
 $n = 3$ & $3$ & $\approx 3.000$ & $3 \le p_{\mathrm{glob}}(3) \le 4$ ($L^2$ fails, $L^4$ proved) \\
 $n = 4$ & $2$ & $\approx 2.31\phantom{0}$ & $2 \le p_{\mathrm{glob}}(4) \le 4$ ($L^4$ proved) \\
 $n = 5$ & $5/3 \approx 1.667$ & $\approx 2.106$ & $5/3 < 2 < p_{\mathrm{glob}}(5) \le 4$ (strict separation!) \\
-$n = 6$ & $3/2 = 1.500$ & $\approx 1.975$ & $3/2 \le p_{\mathrm{glob}}(6) \le 4$ ($L^4$ proved; $L^2$ eq-mod \& 1-var) \\
+$n = 6$ & $3/2 = 1.500$ & $\approx 1.975$ & \textbf{$3/2 \le p_{\mathrm{glob}}(6) \le 2$ (global unweighted $L^2$ proved!)} \\
 $n = 7$ & $7/5 = 1.400$ & $\approx 1.904$ & $7/5 \le p_{\mathrm{glob}}(7)$ ($L^2$ proved on eq-mod) \\
 \bottomrule
 \end{tabular}
@@ -1184,23 +1206,149 @@ Theorem~\ref{thm:deg6-onevar} resolves the one-dimensional slice hosting the tig
 known non-extremal local minimum ($\Phi_{6,2} \approx 1.0079784$) of $\Phi_{6,2}$
 over all of $\C^5$.
 
-\begin{remark}[Towards Unconditional Unweighted $\Phi_{6,2} \ge 1$]
-In critical-point coordinates $\zeta_j = w_j^{-1}$, the common denominator
-$e_5(\zeta) = \prod_{k=0}^4 \zeta_k$ clears all divisions in $\Phi_{6,2}$
-simultaneously, turning $\Phi_{6,2} \ge 1$ into a bidegree-$(5,5)$ $S_5$-invariant
-Hermitian polynomial inequality $U_6(\zeta) \ge 0$. While $U_6(\zeta)$ itself is
-not a sum of squares at bidegree $(5,5)$, lifting via the strictly positive
-Quillen--Reznick multiplier~\cite{Quillen1968,Reznick1995}
-$\bigl(\sum_{j=0}^4 |\zeta_j|^2\bigr) U_6(\zeta)$ at bidegree $(6,6)$ provides a
-promising algebraic route to unconditional unweighted $\Phi_{6,2} \ge 1$ (left as
-active ongoing work).
-\end{remark}
+% ============================================================================
+\section{Unconditional Global Unweighted \texorpdfstring{$L^2$}{L2} Dual Smale Theorem in Degree Six}
+\label{sec:deg6-unweighted-L2}
+
+Theorem~\ref{thm:sep5} proved that unweighted $\Phi_{5,2} \ge 1$ fails globally at
+$n = 5$ even though $P_{5,c}$ is an open-ball strict local minimum. By contrast,
+Theorem~\ref{thm:deg6-onevar} established $\Phi_{6,2} \ge 1$ on the tightest known
+one-variable slice. We now prove the \emph{full, unconditional} global unweighted
+$L^2$ Dual Smale inequality $\Phi_{6,2}(P) \ge 1$ for every complex sextic
+$P \in \mathcal{P}_6$, rigorously establishing the sharp degree transition
+$p_{\mathrm{glob}}(5) > 2 \ge p_{\mathrm{glob}}(6)$.
+
+\subsection{Critical-Point Inversion and the Bidegree-$(5,5)$ Non-SOS Obstruction}
+
+In inverse-critical-point coordinates $w_j = \zeta_j^{-1}$, the five quotients
+$6 Q_j(w)$ carry distinct denominators $w_j^4$. Switching back to the critical
+points themselves ($\zeta_j = w_j^{-1} \neq 0$) reveals a decisive algebraic
+simplification: the elementary symmetric product
+$e_5(\zeta) = \prod_{k=0}^4 \zeta_k$ is a \emph{common} denominator for all five
+quotients simultaneously. Specifically, direct expansion of~\eqref{eq:Qj} gives
+the exact polynomial identity (\texttt{ten\_mul\_e5\_mul\_six\_quotient}):
+\begin{equation}\label{eq:R6-zeta}
+  10\,e_5(\zeta)\cdot\bigl(6 Q_j(w)\bigr)
+  = 50 e_5(\zeta) - 20 e_4(\zeta)\zeta_j + 10 e_3(\zeta)\zeta_j^2
+    - 5 e_2(\zeta)\zeta_j^3 + 2 e_1(\zeta)\zeta_j^4
+  =: R_{6,\zeta}(j),
+\end{equation}
+which is homogeneous of degree $5$ in $\zeta \in \C^5$. Multiplying
+$\Phi_{6,2}(w) - 1 = \frac{1}{5}\sum_{j=0}^4 |6 Q_j(w)|^2 - 1$ by the strictly
+positive common denominator $500\,|e_5(\zeta)|^2$ converts the unweighted $L^2$
+inequality $\Phi_{6,2}(P) \ge 1$ identically into the pure bidegree-$(5,5)$
+$S_5$-invariant Hermitian polynomial inequality
+\begin{equation}\label{eq:U6-zeta}
+  U_6(\zeta) := \sum_{j=0}^4 \bigl|R_{6,\zeta}(j)\bigr|^2 - 500\,|e_5(\zeta)|^2 \ge 0
+  \qquad (\zeta \in \C^5).
+\end{equation}
+
+Unlike the weighted-$L^2$ polynomial $H_6$ of Theorem~\ref{thm:H6}, the unweighted
+bidegree-$(5,5)$ form $U_6(\zeta)$ is \emph{not} a sum of Hermitian squares:
+semidefinite optimization at bidegree $(5,5)$ yields an exact SOS maximum of
+$c_{\max} \approx 0.900449 < 1$ for
+$\sum_{j=0}^4 |R_{6,\zeta}(j)|^2 - 500 c\,|e_5(\zeta)|^2 \ge 0$.
+However, in the spirit of Quillen~\cite{Quillen1968} and Reznick~\cite{Reznick1995},
+multiplying $U_6(\zeta)$ by the strictly positive Hermitian quadratic form
+$p_{1,1}(\zeta) := \sum_{j=0}^4 |\zeta_j|^2$ lifts the problem to bidegree $(6,6)$,
+where $p_{1,1}(\zeta)\,U_6(\zeta)$ lies strictly in the interior of the $S_5$-invariant
+Hermitian SOS cone!
+
+\subsection{The $12$-Block $S_5$-Isotypic Quillen--Reznick SOS Theorem}
+
+Because $p_{1,1}(\zeta)\,U_6(\zeta)$ is invariant under $U(1)$ phase rotations,
+complex conjugation, and $S_5$ permutations of $\zeta \in \C^5$, its bidegree-$(6,6)$
+Hermitian Gram space decomposes orthogonally across three charge sectors
+$(5,1)$, $(4,2)$, and $(3,3)$ (the sectors $(6,0)$ and $(0,6)$ vanish identically
+on the diagonal and are unnecessary, while $(1,5)$ and $(2,4)$ are paired with
+$(5,1)$ and $(4,2)$ by conjugation) and four irreducible representations of $S_5$:
+$(5)$, $(4,1)$, $(3,2)$, and $(3,1,1)$ (the sign-heavy irreps $(2,2,1)$, $(2,1,1,1)$,
+and $(1^5)$ are not needed). To certify strict uniqueness directly inside the
+SOS identity, define the manifestly nonnegative $S_5$-invariant bidegree-$(6,6)$
+uniqueness floor
+\begin{equation}\label{eq:Wuniq-zeta}
+  W_{\mathrm{uniq}}(\zeta)
+  := \sum_{\pi \in S_5}\!\Bigl(
+       \bigl|(\zeta_{\pi(0)} - \zeta_{\pi(1)})\,\zeta_{\pi(0)}^2 \bar{\zeta}_{\pi(0)}^2 \bar{\zeta}_{\pi(1)}\bigr|^2
+       + \bigl|(\bar{\zeta}_{\pi(0)} - \bar{\zeta}_{\pi(1)})\,\bar{\zeta}_{\pi(0)}^2 \zeta_{\pi(0)}^2 \zeta_{\pi(1)}\bigr|^2
+     \Bigr).
+\end{equation}
+
+\begin{theorem}[Unconditional Global Unweighted $L^2$ Dual Smale Theorem in Degree $6$]
+\label{thm:deg6-unweighted-L2}
+With $D := 10^8$, there exist $12$ strictly positive definite rational Hermitian
+Gram matrices $Q_b = Q_{0,b} + \frac{1}{M_{\mathrm{lcm}}}\Delta_b$ across the
+$3 \times 4$ charge-sector and $S_5$-isotypic blocks summarized in
+Table~\ref{tab:u6l2-blocks} (total basis dimension $537$) such that the exact
+bidegree-$(6,6)$ polynomial identity
+\begin{equation}\label{eq:U6-master}
+  2400\,D\,p_{1,1}(\zeta)\,U_6(\zeta)
+  = D\,W_{\mathrm{uniq}}(\zeta)
+    + \sum_{b=1}^{12} \sum_{\pi \in S_5}
+        \bigl(v_b(\pi\cdot\zeta)\bigr)^* Q_b\, v_b(\pi\cdot\zeta)
+  \ge D\,W_{\mathrm{uniq}}(\zeta)
+\end{equation}
+holds identically for all $\zeta \in \C^5$ across all $333$ canonical
+$S_5 \times \mathrm{conj}$ bidegree-$(6,6)$ monomial orbits.
+Consequently, for every normalized complex sextic $P \in \mathcal{P}_6$:
+\begin{enumerate}
+  \item $\Phi_{6,2}(P) = \frac{1}{5}\sum_{\zeta \in \mathrm{roots}(P')} |6 P(\zeta)/\zeta|^2 \ge 1$;
+  \item equality holds if and only if $P = P_{6,c}$ for some $c \in \C \setminus \{0\}$;
+  \item combining with Theorem~\ref{thm:sep5} and Theorem~\ref{thm:master-np} yields
+        the sharp global $L^2$ degree transition
+        \[
+          p_{\mathrm{loc}}(5) = \frac{5}{3} < 2 < p_{\mathrm{glob}}(5) \le 4
+          \qquad\text{and}\qquad
+          p_{\mathrm{loc}}(6) = \frac{3}{2} \le p_{\mathrm{glob}}(6) \le 2.
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{The $12$ $S_5$-isotypic Hermitian SOS blocks certifying $2400\,D\,p_{1,1}\,U_6 \ge D\,W_{\mathrm{uniq}}$ (total dimension $537$, all $12$ PSD matrices certified via exact Cholesky--Gershgorin diagonal dominance).}
+\label{tab:u6l2-blocks}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Charge Sector & Sector Monomials & $\dim(5)$ & $\dim(4,1)$ & $\dim(3,2)$ & $\dim(3,1,1)$ & Sector Total \\
+\midrule
+$(5,1) \oplus (1,5)$ & $630$  & $17$ & $41$ & $32$ & $30$ & $120$ \\
+$(4,2) \oplus (2,4)$ & $1050$ & $27$ & $64$ & $55$ & $48$ & $194$ \\
+$(3,3)$              & $1225$ & $29$ & $73$ & $62$ & $59$ & $223$ \\
+\midrule
+\textbf{Total}       & $2905$ & $73$ & $178$ & $149$ & $137$ & \textbf{$537$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof architecture and uniqueness]
+Each rational Gram matrix $Q_b = Q_{0,b} + M_{\mathrm{lcm}}^{-1}\Delta_b$ is split
+into a dense integer core $Q_{0,b}$ plus a sparse rational correction
+$M_{\mathrm{lcm}}^{-1}\Delta_b$ that closes the exact $333$-orbit linear constraint
+system. For every block $b \in \{1,\dots,12\}$, positive definiteness of $Q_b$ is
+certified directly in integer arithmetic via an explicit lower-triangular Cholesky
+preconditioner $L_b$ and Gershgorin diagonal dominance of the residual
+$L_b Q_b L_b^{\mathsf{T}}$ (after absorbing the $\Delta_b$ row-sum norms into the
+diagonal margin). Evaluating the $S_5$-symmetrized Gram forms via Young symmetrizer
+projection into the $333$ canonical $S_5 \times \mathrm{conj}$ orbits yields the
+exact identity~\eqref{eq:U6-master}, machine-checked in Lean~4's kernel
+(Section~\ref{sec:formal}).
+For any $w \in (\C \setminus \{0\})^5$, setting $\zeta_j = w_j^{-1} \neq 0$ gives
+$p_{1,1}(\zeta) > 0$ and $|e_5(\zeta)|^2 > 0$, hence
+$U_6(\zeta) \ge \frac{W_{\mathrm{uniq}}(\zeta)}{2400\,p_{1,1}(\zeta)} \ge 0$ and
+$\Phi_{6,2}(w) = 1 + \frac{U_6(\zeta)}{500|e_5(\zeta)|^2} \ge 1$.
+If $\Phi_{6,2}(w) = 1$, then $U_6(\zeta) = 0$ forces $W_{\mathrm{uniq}}(\zeta) = 0$,
+so every term $(\zeta_{\pi(0)} - \zeta_{\pi(1)})\zeta_{\pi(0)}^2 \bar{\zeta}_{\pi(0)}^2 \bar{\zeta}_{\pi(1)}$
+vanishes; since all $\zeta_k \neq 0$, this immediately gives $\zeta_i = \zeta_j$
+(hence $w_i = w_j$) for all $i, j \in \{0,\dots,4\}$.
+\end{proof}
 
 % ============================================================================
 \section{Formal Verification in Lean 4.36.0 and Pure-Kernel Reflection}
 \label{sec:formal}
 
-Every theorem and proposition stated as proved in Sections~\ref{sec:intro}--\ref{sec:eqmod}
+Every theorem and proposition stated as proved in Sections~\ref{sec:intro}--\ref{sec:deg6-unweighted-L2}
 (with the explicit exception of the numerical measure evaluation in
 Proposition~\ref{prop:H7-obs}, which serves solely to explain why single-index SOS
 cannot work at $n = 7$) is machine-checked in pure \textbf{Lean~4.36.0} (Mathlib4)
@@ -1210,30 +1358,44 @@ An all-degree Fundamental Theorem of Algebra bridge
 every inverse-critical-point theorem to literal polynomials $P \in \C[X]$ with
 $\deg P = n$, $P(0) = 0$, $P'(0) = 1$.
 
-\subsection{Pure-Kernel Integer Reflection for Large Certificates ($n = 6$ $L^4$ and $n = 7$ $F_7$)}
+\subsection{Pure-Kernel Integer Reflection and Kronecker-Packed Modular Verification}
 
 Direct tactic expansion (\texttt{ring}) of multi-hundred-square identities over
-hundreds of canonical monomial orbits would be prohibitively slow. Instead, both
-\texttt{DualSmaleLp/Degree7L2Global.lean} ($311$ squares over $339$ power-sum
-monomials) and \texttt{DualSmaleLp/Degree6L4Global.lean} ($669$ squares over
-$337$ $S_4\times\mathrm{conj}$-canonical orbits plus $20$ $S_5\times\mathrm{conj}$
-cyclic-sum orbits) implement completely self-contained, formally verified integer
-reflection engines inside Lean~4:
+hundreds of canonical monomial orbits would be prohibitively slow. Instead, all
+three large-scale certificates employ completely self-contained, formally verified
+pure-kernel integer reflection engines inside Lean~4 (with \emph{zero}
+\texttt{native\_decide} and zero external trust):
 \begin{enumerate}
-  \item Monomials (multisymmetric power sums $q_{a,b}$ for $n = 7$, or
-        $5$-comparator $S_4$-sorted canonicalized exponents for $n = 6$ $L^4$) are
-        packed into integer keys and stored in pre-balanced binary search trees
-        (\texttt{N7MTree} and \texttt{N6MTree}) with exact coefficients in $\Z$.
-  \item Soundness theorems prove that accumulating dense Gram outer products,
-        sparse single-index squares, $H$-equivariant compressed orbits, and
-        distinct-pair squares ($\sum_{j \neq l} f_j g_l = 36 q_f q_g - 6 q_{fg}$)
-        commutes identically with evaluation into $\C$.
-  \item The cancellation of every difference tree (\texttt{n7DiffTree} with
-        $L = 8{,}556{,}758{,}570{,}000{,}000{,}000$, and \texttt{n6L4DiffTree} /
-        \texttt{n6L4CycTree} with $D_{\mathrm{tot}} = 1{,}726{,}645{,}281{,}177{,}600$)
-        and the positivity of all square weights are certified directly by
-        definitional equality \texttt{rfl} inside Lean's C++ kernel---with
-        \emph{zero} \texttt{native\_decide} and zero external trust.
+  \item \emph{Balanced-Tree Kernel Reflection ($n = 7$ $F_7$ and $n = 6$ $L^4$):}
+        Both \texttt{DualSmaleLp/Degree7L2Global.lean} ($311$ squares over $339$
+        power-sum monomials) and \texttt{DualSmaleLp/Degree6L4Global.lean} ($669$
+        squares over $337$ $S_4\times\mathrm{conj}$-canonical orbits plus $20$
+        $S_5\times\mathrm{conj}$ cyclic-sum orbits) pack monomials into integer keys
+        stored in pre-balanced binary search trees (\texttt{N7MTree}, \texttt{N6MTree}).
+        Soundness theorems prove that accumulating Gram outer products, sparse squares,
+        and distinct-pair squares commutes with evaluation into $\C$, and exact
+        cancellation of the difference trees is certified directly by definitional
+        equality \texttt{rfl} inside Lean's C++ kernel.
+  \item \emph{Kronecker-Packed $S_5$-Isotypic Verification ($n = 6$ Unweighted $L^2$):}
+        To verify~\eqref{eq:U6-master} across $537$ basis vectors and $2905$ sector
+        monomials strictly inside Lean~4's kernel without exceeding standard runner
+        memory limits ($16\,\mathrm{GB}$), the proof under
+        \texttt{DualSmaleLp/Degree6UnweightedL2/} combines three verified algebraic
+        compressions:
+        (a)~\emph{$58$-bit Kronecker packing} of sector-length integer vectors
+        (up to $1225$ coordinates packed into a single multi-precision integer) with
+        formally proved overflow bounds guaranteeing injectivity;
+        (b)~\emph{generator-adjoint delta contraction} (\texttt{DeltaFast.lean}),
+        pulling Young symmetrizers onto the sparse $\Delta_b$ rows for a $10\times$
+        kernel speedup; and
+        (c)~\emph{exact row-subset chunking} (\texttt{Q0Split.lean}), partitioning
+        each heavy $Q_{0,b}$ contraction into $35$ independent micro-shards of at
+        most $18$ generator terms each, recombined via verified row-partition and
+        $333$-orbit vector-sum certificates before the final master check
+        \texttt{master\_vec\_eq} in \texttt{Degree6UnweightedL2Global.lean}.
+        The entire repository builds end-to-end and passes full axiom auditing in
+        approximately $61$ minutes on a $49$-job, $5$-stage parallel GitHub Actions
+        CI matrix.
 \end{enumerate}
 
 \subsection{Traceability Map and Axiom Audit}
@@ -1242,14 +1404,14 @@ Table~\ref{tab:trace} maps every headline result in this paper to its exact Lean
 module and declaration name. Every listed module compiles cleanly in Lean~4.36.0
 with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and
 strict dependence solely on the three standard axioms
-\texttt{[propext, Classical.choice, Quot.sound]} ($87$ headline declarations across
-$14$ modules).
+\texttt{[propext, Classical.choice, Quot.sound]} ($90$ audited headline declarations
+in \texttt{check\_axioms.lean}).
 
 \begin{table}[ht]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{Traceability map from paper results to audited Lean~4.36.0 declarations (all strictly \texttt{[propext, Classical.choice, Quot.sound]}).}
+\caption{Traceability map from paper results to audited Lean~4.36.0 declarations (all $90$ audited theorems strictly \texttt{[propext, Classical.choice, Quot.sound]}).}
 \label{tab:trace}
 \begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -1270,6 +1432,7 @@ Thm.~\ref{thm:deg456-L4} ($n=4,5,6$ global $L^4$) & \texttt{Degree\{4,5,6\}L4Glo
 Thm.~\ref{thm:eqmod} (Eq-mod $n=3,4,5$) & \texttt{EqualModulusL2} & \texttt{degree\{3,4,5\}\_equal\_modulus\_L2\_polynomial} \\
 Thm.~\ref{thm:eqmod} (Eq-mod $n=6,7$) & \texttt{Degree\{6,7\}EqualModulusL2} & \texttt{degree\{6,7\}\_unit\_circle\_sos\_identity}, \texttt{degree\{6,7\}\_equal\_modulus\_L2\_polynomial} \\
 Thm.~\ref{thm:deg6-onevar} ($n=6$ 1-var slice) & \texttt{Degree6OneVarL2} & \texttt{F6Poly\_eq\_sos}, \texttt{degree6\_oneVar\_L2\_global\_polynomial} \\
+Thm.~\ref{thm:deg6-unweighted-L2} ($n=6$ global $L^2$) & \texttt{Degree6UnweightedL2Global} & \texttt{degree6\_unweighted\_L2\_global}, \texttt{degree6\_unweighted\_L2\_global\_polynomial} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1281,12 +1444,13 @@ Thm.~\ref{thm:deg6-onevar} ($n=6$ 1-var slice) & \texttt{Degree6OneVarL2} & \tex
 The results of this paper open several crisp algebraic and analytic problems on
 the $L^p$ and weighted-$L^p$ Dual Smale hierarchy:
 
-\begin{problem}[Exact Global Thresholds $p_{\mathrm{glob}}(n)$]
+\begin{problem}[Exact Global Thresholds $p_{\mathrm{glob}}(n)$ and Unweighted $L^2$ for $n \ge 7$]
 Determine the exact global unweighted threshold $p_{\mathrm{glob}}(n)$ for $n \ge 3$.
-In particular, prove rigorously that $p_{\mathrm{glob}}(6) < 2$---so that the
-unweighted $L^2$ Dual Smale inequality $\Phi_{6,2}(P) \ge 1$ holds globally for
-all complex sextics---and determine whether $\Phi_{n,2}(P) \ge 1$ holds for every
-$n \ge 6$.
+Since Theorem~\ref{thm:sep5} and Theorem~\ref{thm:deg6-unweighted-L2} establish the
+sharp crossing $p_{\mathrm{glob}}(5) > 2 \ge p_{\mathrm{glob}}(6)$, determine whether
+the unweighted $L^2$ Dual Smale inequality $\Phi_{n,2}(P) \ge 1$ holds globally for
+every degree $n \ge 7$ (and whether $p_{\mathrm{glob}}(n)$ converges to $1$ as
+$n \to \infty$).
 \end{problem}
 
 \begin{problem}[The Sole Undecided Degree $n = 8$ of the Kayumov--Khammatova Inequality $F_n \ge 0$]

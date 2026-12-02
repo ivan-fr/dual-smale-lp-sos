@@ -40,6 +40,15 @@
        the equal-modulus `L^2` Dual Smale inequality for `n = 7` with strict uniqueness.
    12. `DualSmaleLp.Degree6OneVarL2` — Exact all-`n` closed form for `(1, ..., 1, z)` and
        exact 20-square rational SOS proof of global `L^2` Dual Smale for `n = 6`, `w = (1,1,1,1,z)`.
+   13. `DualSmaleLp.Degree7L2Global` — Unconditional global weighted-`L^2` (`F_7 ≥ 0`, open case of
+       Kayumov-Khammatova 2026) and Dual Smale Conjecture proof for ALL complex septics (`n = 7`),
+       via a 311-square distinct-pair + multisymmetric power-sum rational SOS verified by kernel `rfl`.
+   14. `DualSmaleLp.Degree6L4Global` — Unconditional global unweighted `L^4` (`Φ_{6,4} ≥ 1`) proof
+       for ALL complex sextics (`n = 6`), via a 669-square `S_4`-isotypic rational SOS verified by `rfl`.
+   15. `DualSmaleLp.Degree6UnweightedL2Global` — Unconditional global unweighted `L^2` (`Φ_{6,2} ≥ 1`,
+       proving `p_glob(6) ≤ 2`) proof for ALL complex sextics (`n = 6`), via a Quillen-Reznick
+       bidegree-`(6,6)` Hermitian SOS across 12 `S_5`-isotypic blocks (total dim 537), modularly
+       verified in pure Lean 4 kernel under `DualSmaleLp.Degree6UnweightedL2.*`.
 -/
 
 import DualSmaleLp.Defs
@@ -54,3 +63,6 @@ import DualSmaleLp.EqualModulusL2
 import DualSmaleLp.Degree6EqualModulusL2
 import DualSmaleLp.Degree7EqualModulusL2
 import DualSmaleLp.Degree6OneVarL2
+import DualSmaleLp.Degree7L2Global
+import DualSmaleLp.Degree6L4Global
+import DualSmaleLp.Degree6UnweightedL2Global

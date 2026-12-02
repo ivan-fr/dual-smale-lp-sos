@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  lean4-verify:
+  stage1-defs:
+    name: Stage 1 — Defs, Core, DeltaFast, Q0Split & Sector Defs (12 PSD Checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,14 +15,318 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Fetch Mathlib cache & build DualSmaleLp
+      - name: Fetch Mathlib cache & build Stage 1
         working-directory: lean
         run: |
           lake exe cache get
-          lake build DualSmaleLp
+          lake build DualSmaleLp.Defs DualSmaleLp.Degree6UnweightedL2.Core DualSmaleLp.Degree6UnweightedL2.DeltaFast DualSmaleLp.Degree6UnweightedL2.Q0Split DualSmaleLp.Degree6UnweightedL2.Sec51Defs DualSmaleLp.Degree6UnweightedL2.Sec42Defs DualSmaleLp.Degree6UnweightedL2.Sec33Defs
+      - name: Package Stage 1 artifacts
+        run: tar -czf s1-defs.tar.gz -C lean .lake/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s1-defs
+          path: s1-defs.tar.gz
+          retention-days: 1
+
+  stage2-basis:
+    name: Stage 2 — ${{ matrix.shard }}
+    needs: stage1-defs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: fast-modules
+            targets: >-
+              DualSmaleLp.AllNPhaseTransition
+              DualSmaleLp.AllNWeightedL4
+              DualSmaleLp.Degree5L2Separation
+              DualSmaleLp.Degree3L4Global
+              DualSmaleLp.Degree4L4Global
+              DualSmaleLp.Degree5L4Global
+              DualSmaleLp.Degree6L2Global
+              DualSmaleLp.EqualModulusL2
+              DualSmaleLp.Degree6EqualModulusL2
+              DualSmaleLp.Degree7EqualModulusL2
+              DualSmaleLp.Degree6OneVarL2
+            glob_dirs: >-
+              .lake/build/lib/lean/DualSmaleLp/AllNPhaseTransition.*
+              .lake/build/lib/lean/DualSmaleLp/AllNWeightedL4.*
+              .lake/build/lib/lean/DualSmaleLp/Degree5L2Separation.*
+              .lake/build/lib/lean/DualSmaleLp/Degree3L4Global.*
+              .lake/build/lib/lean/DualSmaleLp/Degree4L4Global.*
+              .lake/build/lib/lean/DualSmaleLp/Degree5L4Global.*
+              .lake/build/lib/lean/DualSmaleLp/Degree6L2Global.*
+              .lake/build/lib/lean/DualSmaleLp/EqualModulusL2.*
+              .lake/build/lib/lean/DualSmaleLp/Degree6EqualModulusL2.*
+              .lake/build/lib/lean/DualSmaleLp/Degree7EqualModulusL2.*
+              .lake/build/lib/lean/DualSmaleLp/Degree6OneVarL2.*
+              .lake/build/ir/DualSmaleLp/AllNPhaseTransition.*
+              .lake/build/ir/DualSmaleLp/AllNWeightedL4.*
+              .lake/build/ir/DualSmaleLp/Degree5L2Separation.*
+              .lake/build/ir/DualSmaleLp/Degree3L4Global.*
+              .lake/build/ir/DualSmaleLp/Degree4L4Global.*
+              .lake/build/ir/DualSmaleLp/Degree5L4Global.*
+              .lake/build/ir/DualSmaleLp/Degree6L2Global.*
+              .lake/build/ir/DualSmaleLp/EqualModulusL2.*
+              .lake/build/ir/DualSmaleLp/Degree6EqualModulusL2.*
+              .lake/build/ir/DualSmaleLp/Degree7EqualModulusL2.*
+              .lake/build/ir/DualSmaleLp/Degree6OneVarL2.*
+          - shard: deg7-and-deg6L4
+            targets: >-
+              DualSmaleLp.Degree7L2Global
+              DualSmaleLp.Degree6L4Global
+            glob_dirs: >-
+              .lake/build/lib/lean/DualSmaleLp/Degree7L2Global.*
+              .lake/build/lib/lean/DualSmaleLp/Degree6L4Global.*
+              .lake/build/ir/DualSmaleLp/Degree7L2Global.*
+              .lake/build/ir/DualSmaleLp/Degree6L4Global.*
+          - shard: Sec51BasisDeltas
+            targets: DualSmaleLp.Degree6UnweightedL2.Sec51BasisDeltas
+            glob_dirs: >-
+              .lake/build/lib/lean/DualSmaleLp/Degree6UnweightedL2/Sec51BasisDeltas.*
+              .lake/build/ir/DualSmaleLp/Degree6UnweightedL2/Sec51BasisDeltas.*
+          - shard: Sec42BasisA
+            targets: DualSmaleLp.Degree6UnweightedL2.Sec42BasisA
+            glob_dirs: >-
+              .lake/build/lib/lean/DualSmaleLp/Degree6UnweightedL2/Sec42BasisA.*
+              .lake/build/ir/DualSmaleLp/Degree6UnweightedL2/Sec42BasisA.*
+          - shard: Sec42BasisB
+            targets: DualSmaleLp.Degree6UnweightedL2.Sec42BasisB
+            glob_dirs: >-
+              .lake/build/lib/lean/DualSmaleLp/Degree6UnweightedL2/Sec42BasisB.*
+              .lake/build/ir/DualSmaleLp/Degree6UnweightedL2/Sec42BasisB.*
+          - shard: Sec33BasisA
+            targets: DualSmaleLp.Degree6UnweightedL2.Sec33BasisA
+            glob_dirs: >-
+              .lake/build/lib/lean/DualSmaleLp/Degree6UnweightedL2/Sec33BasisA.*
+              .lake/build/ir/DualSmaleLp/Degree6UnweightedL2/Sec33BasisA.*
+          - shard: Sec33BasisB
+            targets: DualSmaleLp.Degree6UnweightedL2.Sec33BasisB
+            glob_dirs: >-
+              .lake/build/lib/lean/DualSmaleLp/Degree6UnweightedL2/Sec33BasisB.*
+              .lake/build/ir/DualSmaleLp/Degree6UnweightedL2/Sec33BasisB.*
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: s1-defs
+      - name: Restore Stage 1 artifacts
+        run: tar -xzf s1-defs.tar.gz -C lean
+      - name: Build Stage 2 shard (${{ matrix.shard }})
+        working-directory: lean
+        run: lake build ${{ matrix.targets }}
+      - name: Package Stage 2 shard artifacts
+        working-directory: lean
+        run: |
+          shopt -s nullglob
+          tar -czf ../s2-${{ matrix.shard }}.tar.gz ${{ matrix.glob_dirs }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s2-${{ matrix.shard }}
+          path: s2-${{ matrix.shard }}.tar.gz
+          retention-days: 1
+
+  stage3-deltas-and-sec33q0:
+    name: Stage 3 — ${{ matrix.shard }}
+    needs: [stage1-defs, stage2-basis]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: Sec51Q0
+            target: DualSmaleLp.Degree6UnweightedL2.Sec51Q0
+          - shard: Sec42DeltasA
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42DeltasA
+          - shard: Sec42DeltasB
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42DeltasB
+          - shard: Sec33DeltasA
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33DeltasA
+          - shard: Sec33DeltasB
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33DeltasB
+          - shard: Sec33Q0_5a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5a
+          - shard: Sec33Q0_5b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5b
+          - shard: Sec33Q0_5c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5c
+          - shard: Sec33Q0_5d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_5d
+          - shard: Sec33Q0_41a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41a
+          - shard: Sec33Q0_41b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41b
+          - shard: Sec33Q0_41c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41c
+          - shard: Sec33Q0_41d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41d
+          - shard: Sec33Q0_41e
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41e
+          - shard: Sec33Q0_41f
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_41f
+          - shard: Sec33Q0_32a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32a
+          - shard: Sec33Q0_32b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32b
+          - shard: Sec33Q0_32c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32c
+          - shard: Sec33Q0_32d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32d
+          - shard: Sec33Q0_32e
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_32e
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Restore Stage 1 & Stage 2 artifacts
+        run: |
+          tar -xzf artifacts/s1-defs/s1-defs.tar.gz -C lean
+          for f in artifacts/s2-*/s2-*.tar.gz; do
+            tar -xzf "$f" -C lean
+          done
+      - name: Build Stage 3 shard (${{ matrix.shard }})
+        working-directory: lean
+        run: lake build ${{ matrix.target }}
+      - name: Package Stage 3 shard artifacts
+        working-directory: lean
+        run: |
+          shopt -s nullglob
+          tar -czf ../s3-${{ matrix.shard }}.tar.gz \
+            .lake/build/lib/lean/DualSmaleLp/Degree6UnweightedL2/${{ matrix.shard }}.* \
+            .lake/build/ir/DualSmaleLp/Degree6UnweightedL2/${{ matrix.shard }}.*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s3-${{ matrix.shard }}
+          path: s3-${{ matrix.shard }}.tar.gz
+          retention-days: 1
+
+  stage4-remaining-q0:
+    name: Stage 4 — ${{ matrix.shard }}
+    needs: [stage1-defs, stage2-basis, stage3-deltas-and-sec33q0]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: Sec33Q0_311a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311a
+          - shard: Sec33Q0_311b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311b
+          - shard: Sec33Q0_311c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311c
+          - shard: Sec33Q0_311d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311d
+          - shard: Sec33Q0_311e
+            target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311e
+          - shard: Sec42Q0_5a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_5a
+          - shard: Sec42Q0_5b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_5b
+          - shard: Sec42Q0_5c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_5c
+          - shard: Sec42Q0_41a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41a
+          - shard: Sec42Q0_41b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41b
+          - shard: Sec42Q0_41c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41c
+          - shard: Sec42Q0_41d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41d
+          - shard: Sec42Q0_32a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32a
+          - shard: Sec42Q0_32b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32b
+          - shard: Sec42Q0_32c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32c
+          - shard: Sec42Q0_32d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32d
+          - shard: Sec42Q0_311a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311a
+          - shard: Sec42Q0_311b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311b
+          - shard: Sec42Q0_311c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311c
+          - shard: Sec42Q0_311d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_311d
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Restore Stages 1–3 artifacts
+        run: |
+          tar -xzf artifacts/s1-defs/s1-defs.tar.gz -C lean
+          for f in artifacts/s2-*/s2-*.tar.gz artifacts/s3-*/s3-*.tar.gz; do
+            tar -xzf "$f" -C lean
+          done
+      - name: Build Stage 4 Q0 shard (${{ matrix.shard }})
+        working-directory: lean
+        run: lake build ${{ matrix.target }}
+      - name: Package Stage 4 Q0 shard artifacts
+        working-directory: lean
+        run: |
+          shopt -s nullglob
+          tar -czf ../s4-${{ matrix.shard }}.tar.gz \
+            .lake/build/lib/lean/DualSmaleLp/Degree6UnweightedL2/${{ matrix.shard }}.* \
+            .lake/build/ir/DualSmaleLp/Degree6UnweightedL2/${{ matrix.shard }}.*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s4-${{ matrix.shard }}
+          path: s4-${{ matrix.shard }}.tar.gz
+          retention-days: 1
+
+  stage5-verify:
+    name: Stage 5 — Assemble DualSmaleLp & Audit All 90 Axioms
+    needs: [stage1-defs, stage2-basis, stage3-deltas-and-sec33q0, stage4-remaining-q0]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Restore all build artifacts
+        run: |
+          tar -xzf artifacts/s1-defs/s1-defs.tar.gz -C lean
+          for f in artifacts/s2-*/s2-*.tar.gz artifacts/s3-*/s3-*.tar.gz artifacts/s4-*/s4-*.tar.gz; do
+            echo "Restoring $f"
+            tar -xzf "$f" -C lean
+          done
+      - name: Build final assemblers & DualSmaleLp target
+        working-directory: lean
+        run: lake build DualSmaleLp
       - name: Audit axioms & forbid sorry/admit/native_decide
         working-directory: lean
         run: |
-          ! grep -rnE "\b(sorry|admit|native_decide|axiom)\b" DualSmaleLp/ DualSmaleLp.lean
+          ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' DualSmaleLp/ DualSmaleLp.lean
           lake env lean check_axioms.lean | tee axioms.log
           ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
