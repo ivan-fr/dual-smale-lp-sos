@@ -72,7 +72,7 @@ private lemma rhs_total_re_nonneg (ζ : Fin 5 → ℂ) :
     simp only [masterQ0Vecs, masterDelVecs, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
     ring
   rw [hsum]
-  simp only [Complex.add_re]
+  simp only [Complex.add_re] at h1 h2 h3 h4 h5 h6 h7 ⊢
   linarith
 
 private theorem master_unweighted_u6_ineq (ζ : Fin 5 → ℂ) :
