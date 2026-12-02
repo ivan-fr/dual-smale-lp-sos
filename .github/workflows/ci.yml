@@ -234,8 +234,20 @@ jobs:
             target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311d
           - shard: Sec33Q0_311e
             target: DualSmaleLp.Degree6UnweightedL2.Sec33Q0_311e
-          - shard: Sec42Q0A
-            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0A
+          - shard: Sec42Q0_5a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_5a
+          - shard: Sec42Q0_5b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_5b
+          - shard: Sec42Q0_5c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_5c
+          - shard: Sec42Q0_41a
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41a
+          - shard: Sec42Q0_41b
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41b
+          - shard: Sec42Q0_41c
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41c
+          - shard: Sec42Q0_41d
+            target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_41d
           - shard: Sec42Q0_32a
             target: DualSmaleLp.Degree6UnweightedL2.Sec42Q0_32a
           - shard: Sec42Q0_32b
